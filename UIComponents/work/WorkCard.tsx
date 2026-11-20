@@ -1,7 +1,7 @@
 "use client";
 
 import { WorkExperience } from '@/features/portfolio/domain/portfolio.types';
-import { Heading, Text, VStack, HStack, Box, Flex, Image } from '@chakra-ui/react';
+import { Heading, Text, VStack, Box, Flex, Image } from '@chakra-ui/react';
 import { m, Variants } from 'framer-motion';
 
 const MotionBox = m(Box);
@@ -37,7 +37,6 @@ export const WorkCard = ({ work }: WorkCardProps) => {
                 <Box
                     display="block"
                     py={3}
-                    borderRadius="md"
                     cursor={"default"}
 
                     transitionProperty="background"
@@ -54,7 +53,8 @@ export const WorkCard = ({ work }: WorkCardProps) => {
                                     src={work.imageUrl}
                                     alt={`Logo de ${work.company}`}
                                     boxSize="50px"
-                                    borderRadius={"md"}
+                                    borderWidth="1px"
+                                    borderColor="ink"
                                     objectFit="cover"
                                     mt={1}
                                 />

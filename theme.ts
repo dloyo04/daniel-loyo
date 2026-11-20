@@ -1,82 +1,208 @@
 import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
 
+/**
+ * Retro schematic visual system (light paper ground only).
+ *
+ * Raw values live under `colors.schematic.*`; components consume the semantic
+ * tokens below. Contrast on paper (#F2EFE8): ink 17.4:1, hazard 5.0:1,
+ * steel.700 5.4:1, cobalt 5.9:1. Signal amber is ~1.9:1, so it never carries
+ * text on paper: it is a node/state signal only.
+ */
 const config = defineConfig({
+  globalCss: {
+    ":root": {
+      // Visible modular grid cell: 8px module multiples, larger on wide screens.
+      "--grid-cell": "32px",
+      "@media screen and (min-width: 48em)": { "--grid-cell": "40px" },
+      "@media screen and (min-width: 62em)": { "--grid-cell": "60px" },
+    },
+    html: {
+      colorScheme: "light",
+      scrollbarColor: "{colors.ink} {colors.ground}",
+      caretColor: "{colors.accent}",
+    },
+    body: {
+      bg: "ground",
+      color: "ink",
+      fontFamily: "body",
+      overflowX: "clip",
+      backgroundImage:
+        "linear-gradient({colors.grid} 1px, transparent 1px), linear-gradient(90deg, {colors.grid} 1px, transparent 1px)",
+      backgroundSize: "var(--grid-cell) var(--grid-cell)",
+      backgroundPosition: "-1px -1px",
+    },
+    "::selection": {
+      bg: "accent",
+      color: "ground",
+    },
+    "*, *::before, *::after": {
+      _motionReduce: {
+        animationDuration: "0.01ms !important",
+        animationIterationCount: "1 !important",
+        transitionDuration: "0.01ms !important",
+        scrollBehavior: "auto !important",
+      },
+    },
+  },
+
   theme: {
     tokens: {
+      colors: {
+        schematic: {
+          paper: { value: "#F2EFE8" },
+          ink: { value: "#111111" },
+          hazard: { value: "#E3242B" },
+          amber: { value: "#F5A800" },
+          cobalt: { value: "#1F4FD8" },
+          steel: {
+            300: { value: "#C9CBCC" },
+            500: { value: "#8C9196" },
+            700: { value: "#5E6266" },
+          },
+          phosphor: { value: "#FFB000" },
+          phosphorDim: { value: "#A87400" },
+          screen: { value: "#0E0C08" },
+        },
+      },
       fonts: {
-        body: { value: "var(--font-satoshi)" },
-        heading: { value: "var(--font-satoshi)" },
+        body: { value: "var(--font-satoshi), system-ui, sans-serif" },
+        heading: { value: "var(--font-display), var(--font-satoshi), sans-serif" },
+        mono: { value: "var(--font-mono), ui-monospace, monospace" },
+      },
+      spacing: {
+        module: { value: "8px" },
+        cell: { value: "var(--grid-cell)" },
       },
     },
 
     semanticTokens: {
       colors: {
-        background: {
-          value: { base: "{colors.white}", _dark: "#0A0A0A" },
+        // World tokens
+        ground: { value: "{colors.schematic.paper}" },
+        ink: { value: "{colors.schematic.ink}" },
+        accent: { value: "{colors.schematic.hazard}" },
+        signal: {
+          amber: { value: "{colors.schematic.amber}" },
+          cobalt: { value: "{colors.schematic.cobalt}" },
         },
-        heading: {
-          value: { 
-            base: "{colors.gray.900}",
-            _dark: "{colors.white.200}"
-          },
+        rule: { value: "{colors.schematic.steel.500}" },
+        grid: { value: "rgba(94, 98, 102, 0.16)" },
+        muted: { value: "{colors.schematic.steel.700}" },
+        crt: {
+          phosphor: { value: "{colors.schematic.phosphor}" },
+          phosphorDim: { value: "{colors.schematic.phosphorDim}" },
+          screen: { value: "{colors.schematic.screen}" },
         },
-        text: { 
-          value: { 
-            base: "{colors.gray.700}", 
-            _dark: "{colors.gray.400}" 
-          },
+
+        // Legacy aliases still used by section components
+        background: { value: "{colors.ground}" },
+        heading: { value: "{colors.ink}" },
+        text: { value: "{colors.ink}" },
+        primary: { value: "{colors.ink}" },
+        secondary: { value: "{colors.muted}" },
+
+        // Chakra defaults remapped so built-in components sit on the paper ground
+        bg: {
+          DEFAULT: { value: "{colors.ground}" },
+          panel: { value: "{colors.ground}" },
         },
-        muted: { 
-          value: { 
-            base: "{colors.gray.500}",
-            _dark: "{colors.gray.500}"
-          },
+        fg: {
+          DEFAULT: { value: "{colors.ink}" },
+          muted: { value: "{colors.muted}" },
         },
-        
-        primary: {
-          value: { base: "{colors.black}", _dark: "{colors.white}" },
+        border: {
+          DEFAULT: { value: "{colors.ink}" },
         },
-        secondary: {
-          value: { base: "{colors.gray.600}", _dark: "{colors.gray.400}" },
+        gray: {
+          focusRing: { value: "{colors.accent}" },
         },
+      },
+      radii: {
+        // Square corners everywhere: the world has no rounded or pill shapes.
+        l1: { value: "0" },
+        l2: { value: "0" },
+        l3: { value: "0" },
+      },
+    },
+
+    keyframes: {
+      signalBlink: {
+        "0%, 49%": { opacity: "1" },
+        "50%, 100%": { opacity: "0" },
       },
     },
 
     textStyles: {
+      display: {
+        value: {
+          fontFamily: "heading",
+          fontWeight: "normal",
+          textTransform: "uppercase",
+          letterSpacing: "0.06em",
+          lineHeight: "1.05",
+          color: "ink",
+        },
+      },
       h1: {
         value: {
-          fontSize: "3xl",      
-          fontWeight: "normal", 
+          fontFamily: "heading",
+          fontSize: "clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem)",
+          fontWeight: "normal",
+          textTransform: "uppercase",
+          letterSpacing: "0.06em",
+          lineHeight: "1.05",
           color: "heading",
         },
       },
       h2: {
         value: {
-          fontSize: "lg",       
-          fontWeight: "normal", 
+          fontFamily: "heading",
+          fontSize: "md",
+          fontWeight: "normal",
+          textTransform: "uppercase",
+          letterSpacing: "0.12em",
           color: "heading",
         },
       },
       h3: {
         value: {
-          fontSize: "md",       
-          fontWeight: "normal", 
+          fontFamily: "heading",
+          fontSize: "0.8125rem",
+          fontWeight: "normal",
+          textTransform: "uppercase",
+          letterSpacing: "0.04em",
+          lineHeight: "1.5",
           color: "heading",
         },
       },
       body: {
         value: {
-          fontSize: "sm",       
-          fontWeight: "normal", 
+          fontSize: "sm",
+          fontWeight: "normal",
           color: "text",
-          lineHeight: "1.7",    
+          lineHeight: "1.7",
         },
       },
       muted: {
         value: {
-          fontSize: "sm",
+          fontFamily: "mono",
+          fontSize: "0.8125rem",
           fontWeight: "normal",
+          textTransform: "uppercase",
+          letterSpacing: "0.12em",
+          lineHeight: "1.5",
           color: "muted",
+        },
+      },
+      label: {
+        value: {
+          fontFamily: "mono",
+          fontSize: "0.8125rem",
+          fontWeight: "normal",
+          textTransform: "uppercase",
+          letterSpacing: "0.18em",
+          lineHeight: "1.2",
+          color: "ink",
         },
       },
     },

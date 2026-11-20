@@ -1,10 +1,10 @@
 "use client";
 
 import { WorkExperience } from '@/features/portfolio/domain/portfolio.types';
-import { Heading, VStack } from '@chakra-ui/react';
+import { VStack } from '@chakra-ui/react';
 import { WorkCard } from './WorkCard';
 import { m, Variants } from 'framer-motion';
-import { MotionVStack } from '../shared';
+import { MotionVStack, SectionHeader } from '../shared';
 
 const listContainerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -25,7 +25,7 @@ export const WorkSection = ({ workExperience }: WorkSectionProps) => {
 
     return (
         <MotionVStack as="section" align="stretch" gap={6}>
-            <Heading as="h2" textStyle={"h2"}>Experiencia Laboral</Heading>
+            <SectionHeader number={2} label="Experiencia Laboral" />
 
             <MotionVStackContainer
                 as="section"

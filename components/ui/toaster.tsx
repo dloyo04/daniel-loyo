@@ -19,12 +19,13 @@ export const toaster = createToaster({
   gap: 16,
 })
 
+// Status reads from the frame color; the title and description carry the meaning.
 const statusStyles = {
-  success: { borderColor: "green.800" },
-  error: { borderColor: "red.800" },
-  warning: { borderColor: "yellow.800" },
-  info: { borderColor: "blue.800" },
-  loading: { borderColor: "gray.300" },
+  success: { borderColor: "signal.cobalt" },
+  error: { borderColor: "accent" },
+  warning: { borderColor: "signal.amber" },
+  info: { borderColor: "ink" },
+  loading: { borderColor: "rule" },
 }
 
 export const Toaster = () => {
@@ -38,11 +39,13 @@ export const Toaster = () => {
           return (
             <Toast.Root
               width={{ base: "auto", sm: "sm" }} 
-              bg="gray.800"
-              
+              bg="ground"
+              color="ink"
               p={4}
-              borderLeftWidth="1px"
-              borderBottomWidth="1px"
+              borderRadius="0"
+              boxShadow="none"
+              borderWidth="1.5px"
+              borderStyle="solid"
               borderColor={styles?.borderColor}
             >
               {toast.type === "loading" ? (

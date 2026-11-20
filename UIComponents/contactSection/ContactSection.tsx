@@ -1,12 +1,13 @@
 "use client";
 
 import { SocialLink } from '@/features/portfolio/domain/portfolio.types';
-import { Heading, Text, Box, Link, SimpleGrid, GridItem, HStack } from '@chakra-ui/react';
+import { Text, Box, Link, SimpleGrid, GridItem, HStack } from '@chakra-ui/react';
 import { LuArrowUpRight, LuSquarePen } from 'react-icons/lu';
 import { AnimatePresence, m, Variants } from 'framer-motion';
 import React, { useState } from 'react';
 import { ContactForm } from './ContactForm';
 import { MotionVStack } from '../shared/MotionVStack';
+import { SectionHeader } from '../shared/SectionHeader';
 
 const MotionBox = m(Box);
 
@@ -46,7 +47,7 @@ export const ContactSection = ({ socialLinks }: ContactSectionProps) => {
 
   return (
     <MotionVStack as="section" align="stretch" gap={8}>
-      <Heading textStyle="h2">Hablemos</Heading>
+      <SectionHeader number={4} label="Hablemos" />
 
       <SimpleGrid columns={{base:1, md: 2}} columnGap={ 8 } rowGap={{base: 1, md: 4}} templateColumns={{ md: "120px 1fr"}}>
         {otherLinks.map((link) => (

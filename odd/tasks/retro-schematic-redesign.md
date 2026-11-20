@@ -1,0 +1,99 @@
+# Retro schematic redesign
+
+- Feature: `retro-schematic-redesign`
+- Branch: `feat/retro-schematic-redesign` (from `main`)
+- Engram mirror: `odd/retro-schematic-redesign/tasks`
+- Created: 2026-11-20 11:32
+- Direction contract: `.impeccable/surfaces/app-page-tsx.md`
+- Product context: `PRODUCT.md`
+
+## Objective
+
+Rebuild the portfolio home as a light, minimalist, optimistic-retrofuturist experience: the full stack drawn as a man-machine wiring schematic, plus a pinned scroll sequence in which a 3D beige compact CRT computer shows each node's details in an amber terminal UI.
+
+## Problem
+
+The current site is a generic dark portfolio, its positioning is outdated ("Focused in Frontend"), it is Spanish only, and it does not reflect the owner's brand (light, optimistic retrofuturism, industrial lab voice).
+
+## Why
+
+The owner needs one site that wins over hiring teams and freelance clients alike, demonstrates full stack range with proof, and carries their own visual identity.
+
+## Scope
+
+In: design tokens and fonts, hero with wiring diagram, 3D CRT console with amber terminal, pinned scroll sequence, ES/EN UI switch, finish review and DESIGN.md.
+
+Out: Sanity Studio schema changes (the studio is not in this repo), new copy claims or metrics not supplied by the owner, the LEGO-style figure.
+
+## Constraints
+
+- Follow the direction contract exactly; no Fallout, Bethesda or Apple assets or marks.
+- Framer Community PipBoy component may be adapted (Community Terms 7.3.1); strip the `framer` runtime.
+- Real HTML for all console text (accessible, indexable, from Sanity).
+- Respect `prefers-reduced-motion`; provide a non-WebGL fallback.
+- Keep the hexagonal structure (`features/portfolio/*`) and `UIComponents/` conventions.
+- No invented metrics, users or clients.
+
+## Acceptance criteria
+
+- First viewport matches the chosen sketch (`.impeccable/mocks/decision/challenger-kraftwerk.html`) on desktop and adapts on mobile.
+- Scrolling advances current node by node; each node's details appear in the console; clicking a node jumps to it.
+- Reduced motion and no-WebGL paths show the same content without animation.
+- ES/EN switch changes all UI strings; CMS content falls back gracefully when a translation is missing.
+- `npm run lint` and `npm run build` pass.
+- Impeccable finish review returns `ship` and DESIGN.md plus `.impeccable/design.json` exist.
+
+## Applicable checks
+
+- `npm run lint`
+- `npm run build`
+- `impeccable detect --json` on changed UI files
+- `impeccable first-viewport` captures (desktop, mobile)
+- Test-first exception: the project has no test runner; behavior is verified with lint, build and rendered captures.
+
+## Delivery
+
+- Forecast: about 1,500 to 2,000 authored changed lines (above the ~400 line budget).
+- Strategy: `ask-on-risk` (default); chain strategy: `feature-branch-chain` (owner, 2026-11-20).
+- Tracker: `feat/retro-schematic-redesign` (draft, no-merge tracker PR to `main` when the owner decides to push). Child branches: `feat/retro-schematic-redesign-0N-<slug>`; child 01 targets the tracker, each later child targets its parent. Push and PR creation remain the owner's decision.
+
+| Slice | Branch | Tasks | Commits |
+|-------|--------|-------|---------|
+| 01 | `feat/retro-schematic-redesign-01-foundation` | T1 | — |
+
+## Tasks
+
+- [ ] T1 — Foundation: palette and grid tokens, display and mono fonts, light paper ground (drop forced dark), panel/button primitives in the world's grammar. Commit docs (`PRODUCT.md`, `.impeccable/` committed files, this document) alongside.
+- [ ] T2 — Hero: name, red rule, SVG wiring diagram with stack nodes, CTA and CV at the terminal node, responsive.
+- [ ] T3 — Console: three.js / react-three-fiber beige compact CRT from primitives, amber terminal UI adapted from the Framer PipBoy component (boot, tabs, scanlines, typing), HTML screen, non-WebGL fallback.
+- [ ] T4 — Scroll sequence: pinned diagram + console, scroll-driven current (stroke-dashoffset) and node activation, console content per node (stack layers, roles, projects), click-to-jump, reduced motion, mobile layout, contact panel closing the circuit.
+- [ ] T5 — Bilingual ES/EN: locale switch, UI dictionaries, repository locale parameter with fallback to the available language.
+- [ ] T6 — Finish: first-viewport captures, detector, impeccable finish review, documenter writes DESIGN.md.
+
+## Route per task
+
+| Task | Route | Trigger evidence |
+|------|-------|------------------|
+| T1 | delegated | Writer trigger: theme, layout, fonts and primitives span 2+ non-trivial files |
+| T2 | delegated | Writer trigger: hero component plus diagram component |
+| T3 | delegated | Writer trigger: 3D scene, terminal UI, fallback |
+| T4 | delegated | Writer trigger: scroll orchestration across several components |
+| T5 | delegated | Writer trigger: routing, dictionaries, repository changes |
+| T6 | delegated | Per-action: impeccable finish reviewer and documenter agents |
+
+## Progress
+
+| Task | Status | Commit | Checks | Review tier |
+|------|--------|--------|--------|-------------|
+| T1 | pending | — | — | — |
+
+## Open items
+
+- Intelix role details and real figures behind "thousands of users" (owner).
+- Hero subtitle lives in Sanity content; the owner updates it there (or provides copy).
+- Bilingual CMS content requires Sanity Studio schema changes outside this repo.
+- Untracked `.gemini/` folder created by the impeccable installer: keep out of commits.
+
+## Next step
+
+Get the chain strategy answer, then run T1.

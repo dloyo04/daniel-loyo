@@ -1,13 +1,30 @@
 import type { Metadata } from "next";
 import localFont from 'next/font/local';
+import { Michroma, Share_Tech_Mono } from "next/font/google";
 import { Provider } from "@/components/ui/provider";
-import { AnimatedBackground, ThemeSwitcher } from "@/UIComponents";
 import { Toaster } from "@/components/ui/toaster";
 
+// Body face for running copy.
 const satoshi = localFont({
   src: './fonts/Satoshi-Variable.woff2',
   display: 'swap',
   variable: '--font-satoshi',
+});
+
+// Wide squared display face for tracked-caps headings.
+const display = Michroma({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-display",
+});
+
+// Monospaced face for labels, readouts and serial codes.
+const mono = Share_Tech_Mono({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
@@ -49,24 +66,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html suppressHydrationWarning lang="es" className="dark">
-      <body className={`${satoshi.variable} antialiased`}>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                const theme = localStorage.getItem('theme') || 'dark';
-                document.documentElement.classList.remove('light', 'dark');
-                document.documentElement.classList.add(theme);
-              } catch (e) {}
-            `,
-          }}
-        />
+    <html
+      suppressHydrationWarning
+      lang="es"
+      className={`${satoshi.variable} ${display.variable} ${mono.variable}`}
+    >
+      <body className="antialiased">
         <Provider>
-          <AnimatedBackground />
           {children}
           <Toaster />
-          <ThemeSwitcher />
         </Provider>
       </body>
     </html>

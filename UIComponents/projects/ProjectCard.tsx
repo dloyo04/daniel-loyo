@@ -47,7 +47,6 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
           display="block"
           _hover={{textDecoration: 'none'}}
           py={3}
-          borderRadius="md"
           cursor={"pointer"}
           
           transitionProperty="background"
@@ -64,7 +63,8 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
                   src={project.imageUrl}
                   alt={`Thumbnail del proyecto ${project.title}`}
                   boxSize="50px"
-                  borderRadius={"md"}
+                  borderWidth="1px"
+                  borderColor="ink"
                   objectFit="cover"
                   mt={1} 
                 />

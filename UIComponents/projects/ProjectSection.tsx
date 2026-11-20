@@ -1,10 +1,10 @@
 "use client";
 
 import { Project } from '@/features/portfolio/domain/portfolio.types';
-import { Heading, VStack } from '@chakra-ui/react';
+import { VStack } from '@chakra-ui/react';
 import { ProjectCard } from './ProjectCard';
 import { m, Variants } from 'framer-motion';
-import { MotionVStack } from '../shared';
+import { MotionVStack, SectionHeader } from '../shared';
 
 const listContainerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -25,7 +25,7 @@ export const ProjectSection = ({ projects }: ProjectSectionProps) => {
 
   return (
     <MotionVStack as="section" align="stretch" gap={6}>
-      <Heading as="h2" textStyle={"h2"}>Proyectos</Heading>
+      <SectionHeader number={3} label="Proyectos" />
 
       <MotionVStackContainer
         as="section"

@@ -5,7 +5,7 @@ export const PageSkeleton = () => {
   return (
     <MainContainer>
       <VStack gap={"16"} align="stretch">
-        <Skeleton boxSize="96px" borderRadius="full" />
+        <Skeleton boxSize="96px" />
         <HStack align="center" gap={8}>
           <VStack align="flex-start" flex={1}>
             <Skeleton height="36px" width="60%" />

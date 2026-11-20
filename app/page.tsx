@@ -1,7 +1,7 @@
 import { VStack } from "@chakra-ui/react";
 
 import { loadHomePageData } from "@/features";
-import { AboutSection, ContactSection, HeroSection, MainContainer, ProjectSection, SiteFooter, WorkSection } from "@/UIComponents";
+import { AboutSection, ContactSection, HazardRule, HeroSection, MainContainer, ProjectSection, SiteFooter, WorkSection } from "@/UIComponents";
 
 
 export default async function HomePage() {
@@ -13,6 +13,7 @@ export default async function HomePage() {
       <MainContainer>
         <VStack gap={"16"} align="stretch">
           <HeroSection presentation={presentation} />
+          <HazardRule bleed node nodePosition="72%" />
           <AboutSection bio={bio} />
           <WorkSection workExperience={workExperience} />
           <ProjectSection projects={projects} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { VStack, Button, Text, Input, Textarea, Field, HStack } from '@chakra-ui/react';
+import { VStack, Text, Input, Textarea, Field, HStack } from '@chakra-ui/react';
 import { useActionState, useEffect } from 'react';
 import { useFormStatus } from 'react-dom';
 import { useForm } from 'react-hook-form';
@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FormState, sendContactFormAction } from '@/features/portfolio/application/action/sendContactEMail.action';
 import { toaster } from '@/components/ui/toaster';
+import { SignalButton } from '../shared/SignalButton';
 
 const contactSchema = z.object({
   email: z.email({ message: 'Por favor, introduce un email válido.' }),
@@ -23,9 +24,9 @@ interface ContactFormProps {
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant={"outline"} _hover={{ bgColor: 'transparent', borderColor: 'gray' }} loading={pending}>
+    <SignalButton type="submit" loading={pending}>
       Enviar Mensaje
-    </Button>
+    </SignalButton>
   );
 }
 
@@ -73,7 +74,7 @@ export const ContactForm = ({ onCancel }: ContactFormProps) => {
       <VStack gap={4} align="stretch">
         <Field.Root invalid={!!clientErrors.email || !!state.errors?.email}>
           <Field.Label textStyle={"body"}>Tu Email</Field.Label>
-          <Input {...register('email')} type="email" focusRing={"none"}  width={"1/2"}/>
+          <Input {...register('email')} type="email" width={{ base: "full", md: "1/2" }} />
           <Field.ErrorText>
             {clientErrors.email?.message || state.errors?.email?.[0]}
           </Field.ErrorText>
@@ -81,19 +82,19 @@ export const ContactForm = ({ onCancel }: ContactFormProps) => {
 
         <Field.Root invalid={!!clientErrors.message || !!state.errors?.message}>
           <Field.Label textStyle={"body"}>Mensaje</Field.Label>
-          <Textarea {...register('message')} focusRing={"none"} rows={3} />
+          <Textarea {...register('message')} rows={3} />
           <Field.ErrorText>
             {clientErrors.message?.message || state.errors?.message?.[0]}
           </Field.ErrorText>
         </Field.Root>
 
         <HStack justify="space-between">
-          <Button variant="ghost" _hover={{ bgColor: 'transparent', borderColor: 'gray' }} onClick={onCancel}>Cancelar</Button>
+          <SignalButton onClick={onCancel}>Cancelar</SignalButton>
           <SubmitButton />
         </HStack>
         
         {state.status === 'error' && (
-          <Text fontSize="sm" color="red.500">{state.message}</Text>
+          <Text fontSize="sm" color="accent">{state.message}</Text>
         )}
       </VStack>
     </form>

@@ -45,7 +45,8 @@ export const HeroSection = ({ presentation }: HeroSectionProps) => {
           src={presentation.imageUrl}
           alt={`Imagen de ${presentation.title}`}
           boxSize="96px"
-          borderRadius="full"
+          borderWidth="1px"
+          borderColor="ink"
           objectFit="cover"
           objectPosition="top"
           variants={itemVariants}
