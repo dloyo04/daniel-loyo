@@ -21,25 +21,17 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import type { CommonStrings, ConsoleStrings } from "../i18n";
 import { useBootSequence, useTypewriter, type BootPhase } from "./console.hooks";
 import { tabForNode, type ConsoleContent, type ConsoleEntry, type ConsoleTabId } from "./console.types";
 import styles from "./RetroConsole.module.css";
 
-export const CONSOLE_TABS: { id: ConsoleTabId; label: string }[] = [
-  { id: "perfil", label: "Perfil" },
-  { id: "stack", label: "Stack" },
-  { id: "log", label: "Log" },
-  { id: "proyectos", label: "Proyectos" },
-  { id: "contacto", label: "Contacto" },
-];
+/** Tabs of the terminal, in display order; their labels come from `ConsoleScreenStrings.tabs`. */
+export const CONSOLE_TAB_IDS: ConsoleTabId[] = ["perfil", "stack", "log", "proyectos", "contacto"];
 
-const BOOT_LINES = [
-  "DL-84 · Sistema de consola",
-  "Memoria ............ OK",
-  "Enlace al esquema .. OK",
-  "Cargando perfil .... OK",
-  "Listo",
-];
+/** UI strings of the terminal in the page language (the records themselves are in `content`). */
+export type ConsoleScreenStrings = Pick<ConsoleStrings, "tabs" | "tablistLabel" | "boot" | "skipBoot" | "empty"> &
+  Pick<CommonStrings, "technologies" | "newTab">;
 
 /** CRT power-on: the picture opens from a bright scan line, then settles. */
 const POWER_ON: Keyframe[] = [
@@ -62,6 +54,7 @@ export interface ConsoleScreenProps {
   reducedMotion: boolean;
   /** The visitor pointed at or focused the screen. */
   onEngage?: () => void;
+  strings: ConsoleScreenStrings;
 }
 
 interface PanelSelection {
@@ -126,10 +119,12 @@ const EntryView = ({
   entry,
   summary,
   type,
+  strings,
 }: {
   entry: ConsoleEntry;
   summary: boolean;
   type: (text: string) => ReactNode;
+  strings: Pick<ConsoleScreenStrings, "technologies" | "newTab">;
 }) => {
   if (summary) {
     return (
@@ -157,7 +152,7 @@ const EntryView = ({
         </p>
       ))}
       {entry.tags && entry.tags.length > 0 && (
-        <ul className={styles.tags} aria-label="Tecnologías">
+        <ul className={styles.tags} aria-label={strings.technologies}>
           {entry.tags.map((tag) => (
             <li key={tag} className={styles.tag}>
               {type(tag)}
@@ -175,7 +170,7 @@ const EntryView = ({
                 {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               >
                 {type(link.label)}
-                {link.external && <span className={styles.visuallyHidden}> (se abre en una pestaña nueva)</span>}
+                {link.external && <span className={styles.visuallyHidden}>{strings.newTab}</span>}
               </a>
               {link.detail && <span className={styles.linkDetail}>{type(link.detail)}</span>}
             </li>
@@ -221,10 +216,11 @@ export const ConsoleScreen = ({
   play,
   reducedMotion,
   onEngage,
+  strings,
 }: ConsoleScreenProps) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const tablistRef = useRef<HTMLDivElement>(null);
-  const boot = useBootSequence(BOOT_LINES.length, play, reducedMotion);
+  const boot = useBootSequence(strings.boot.length, play, reducedMotion);
   const animate = play && !reducedMotion;
 
   const { entries, summary } = useMemo(
@@ -244,22 +240,22 @@ export const ConsoleScreen = ({
 
   const tabId = (tab: ConsoleTabId) => `${idPrefix}-tab-${tab}`;
   const panelId = `${idPrefix}-panel`;
-  const activeLabel = CONSOLE_TABS.find((tab) => tab.id === activeTab)?.label ?? "";
+  const activeLabel = strings.tabs[activeTab];
   const typing = Number.isFinite(revealed);
   const type = createTyper(revealed);
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const index = CONSOLE_TABS.findIndex((tab) => tab.id === activeTab);
-    const last = CONSOLE_TABS.length - 1;
+    const index = CONSOLE_TAB_IDS.indexOf(activeTab);
+    const last = CONSOLE_TAB_IDS.length - 1;
     const next =
-      event.key === "ArrowRight" ? (index + 1) % CONSOLE_TABS.length
-      : event.key === "ArrowLeft" ? (index - 1 + CONSOLE_TABS.length) % CONSOLE_TABS.length
+      event.key === "ArrowRight" ? (index + 1) % CONSOLE_TAB_IDS.length
+      : event.key === "ArrowLeft" ? (index - 1 + CONSOLE_TAB_IDS.length) % CONSOLE_TAB_IDS.length
       : event.key === "Home" ? 0
       : event.key === "End" ? last
       : -1;
     if (next < 0) return;
     event.preventDefault();
-    const nextTab = CONSOLE_TABS[next].id;
+    const nextTab = CONSOLE_TAB_IDS[next];
     onTabChange(nextTab);
     tablistRef.current?.querySelector<HTMLElement>(`[data-tab="${nextTab}"]`)?.focus();
   };
@@ -281,27 +277,27 @@ export const ConsoleScreen = ({
           <div
             ref={tablistRef}
             role="tablist"
-            aria-label="Secciones de la consola"
+            aria-label={strings.tablistLabel}
             className={styles.tabs}
             onKeyDown={handleTabKeyDown}
           >
-            {CONSOLE_TABS.map((tab, index) => {
-              const selected = tab.id === activeTab;
+            {CONSOLE_TAB_IDS.map((tab, index) => {
+              const selected = tab === activeTab;
               return (
-                <span key={tab.id} className={styles.tabSlot}>
+                <span key={tab} className={styles.tabSlot}>
                   {index > 0 && <span className={styles.tabRule} aria-hidden="true" />}
                   <button
                     type="button"
                     role="tab"
-                    id={tabId(tab.id)}
-                    data-tab={tab.id}
+                    id={tabId(tab)}
+                    data-tab={tab}
                     aria-selected={selected}
                     aria-controls={panelId}
                     tabIndex={selected ? 0 : -1}
                     className={styles.tab}
-                    onClick={() => onTabChange(tab.id)}
+                    onClick={() => onTabChange(tab)}
                   >
-                    {tab.label}
+                    {strings.tabs[tab]}
                   </button>
                 </span>
               );
@@ -316,10 +312,10 @@ export const ConsoleScreen = ({
             className={styles.panel}
           >
             {entries.length === 0 ? (
-              <p className={styles.body}>Sin registros.</p>
+              <p className={styles.body}>{strings.empty}</p>
             ) : (
               entries.map((entry) => (
-                <EntryView key={entry.id} entry={entry} summary={summary} type={type} />
+                <EntryView key={entry.id} entry={entry} summary={summary} type={type} strings={strings} />
               ))
             )}
             {!typing && animate && <span className={styles.cursorIdle} aria-hidden="true" />}
@@ -339,7 +335,7 @@ export const ConsoleScreen = ({
       {boot.phase === "booting" && (
         <div className={styles.boot} onClick={boot.skip}>
           <ul className={styles.bootLines} aria-hidden="true">
-            {BOOT_LINES.slice(0, boot.shown).map((line) => (
+            {strings.boot.slice(0, boot.shown).map((line) => (
               <li key={line}>{line}</li>
             ))}
             <li>
@@ -347,7 +343,7 @@ export const ConsoleScreen = ({
             </li>
           </ul>
           <button type="button" className={styles.tab} onClick={boot.skip}>
-            Saltar arranque
+            {strings.skipBoot}
           </button>
         </div>
       )}

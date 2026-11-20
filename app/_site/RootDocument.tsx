@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import localFont from 'next/font/local';
 import { Michroma, Share_Tech_Mono } from "next/font/google";
+import type { Locale } from "@/features";
 import { Provider } from "@/components/ui/provider";
 import { Toaster } from "@/components/ui/toaster";
 
 // Body face for running copy.
 const satoshi = localFont({
-  src: './fonts/Satoshi-Variable.woff2',
+  src: '../fonts/Satoshi-Variable.woff2',
   display: 'swap',
   variable: '--font-satoshi',
 });
@@ -27,48 +27,22 @@ const mono = Share_Tech_Mono({
   variable: "--font-mono",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://daniel-loyo.vercel.app"),
-
-  title: {
-    default: "Daniel Loyo - Dev",
-    template: "%s | Daniel Loyo",
-  },
-
-  description: "Portafolio de Daniel Loyo Software Devepoler, ven a ver mis proyectos!",
-
-  openGraph: {
-    title: "Daniel Loyo - Dev",
-    description: "Explora mis proyectos de Desarrollo Web!",
-    url: "https://daniel-loyo.vercel.app",
-    siteName: "Portafolio de Daniel Loyo",
-    images: [
-      {
-        url: "https://daniel-loyo.vercel.app/og-image.png",
-        width: 1200,
-        height: 630,
-      },
-    ],
-    locale: "es_VE",
-    type: "website",
-  },
-
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
-
-
-export default function RootLayout({
-  children,
-}: Readonly<{
+export interface RootDocumentProps {
+  /** Page language, written to `<html lang>`. */
+  locale: Locale;
   children: React.ReactNode;
-}>) {
+}
+
+/**
+ * The HTML document shared by both languages. Each language has its own root
+ * layout (route groups `(es)` and `(en)`), so `<html lang>` is right in the
+ * static HTML of every page without reading the request.
+ */
+export function RootDocument({ locale, children }: Readonly<RootDocumentProps>) {
   return (
     <html
       suppressHydrationWarning
-      lang="es"
+      lang={locale}
       className={`${satoshi.variable} ${display.variable} ${mono.variable}`}
     >
       <body className="antialiased">

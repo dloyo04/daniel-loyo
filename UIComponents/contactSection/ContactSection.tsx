@@ -3,17 +3,12 @@
 import { Box, Grid, Link, List, Text, VisuallyHidden } from '@chakra-ui/react';
 import { LuArrowUpRight } from 'react-icons/lu';
 import type { SocialLink } from '@/features/portfolio/domain/portfolio.types';
+import type { Locale } from '@/features/portfolio/domain/locale';
+import type { CommonStrings, ContactStrings } from '../i18n';
 import { GridFrame } from '../shared/GridFrame';
 import { Panel } from '../shared/Panel';
 import { SectionHeader } from '../shared/SectionHeader';
 import { ContactForm } from './ContactForm';
-
-const PLATFORM_LABEL: Record<SocialLink['platform'], string> = {
-  GitHub: 'GitHub',
-  LinkedIn: 'LinkedIn',
-  Email: 'Correo',
-  Curriculum: 'CV.PDF',
-};
 
 interface ContactSectionProps {
   socialLinks: SocialLink[];
@@ -23,6 +18,9 @@ interface ContactSectionProps {
   number: number;
   /** Anchor id targeted by the nav and the hero's contact action. */
   id: string;
+  locale: Locale;
+  strings: ContactStrings;
+  common: Pick<CommonStrings, 'platforms' | 'newTab'>;
 }
 
 /** The jack where the circuit ends: paper ring with a hazard core, as on the diagram's terminal. */
@@ -37,7 +35,7 @@ const TerminalJack = () => (
  * Contact panel, where the circuit closes: open channels at left and the
  * message form (sent through Resend) at right, inside a bracketed panel.
  */
-export const ContactSection = ({ socialLinks, cvHref, number, id }: ContactSectionProps) => {
+export const ContactSection = ({ socialLinks, cvHref, number, id, locale, strings, common }: ContactSectionProps) => {
   const channels = socialLinks
     .map((link) => ({
       ...link,
@@ -54,10 +52,10 @@ export const ContactSection = ({ socialLinks, cvHref, number, id }: ContactSecti
             <Box display="grid" alignContent="start" gap="6">
               <Box display="flex" alignItems="center" gap="3">
                 <TerminalJack />
-                <SectionHeader id={`${id}-title`} number={number} label="Contacto" />
+                <SectionHeader id={`${id}-title`} number={number} label={strings.title} />
               </Box>
               <Text textStyle="body" fontSize="md" maxWidth="40ch">
-                Escríbeme para una entrevista o un proyecto.
+                {strings.intro}
               </Text>
               <List.Root listStyleType="none" display="grid" borderTopWidth="1px" borderColor="ink">
                 {channels.map((link) => (
@@ -72,7 +70,7 @@ export const ContactSection = ({ socialLinks, cvHref, number, id }: ContactSecti
                     borderColor="ink"
                   >
                     <Text as="span" textStyle="muted">
-                      {PLATFORM_LABEL[link.platform]}
+                      {common.platforms[link.platform]}
                     </Text>
                     <Link
                       href={link.href}
@@ -90,11 +88,11 @@ export const ContactSection = ({ socialLinks, cvHref, number, id }: ContactSecti
                       _hover={{ color: 'accent' }}
                       _focusVisible={{ outline: '2px solid', outlineColor: 'accent', outlineOffset: '2px' }}
                     >
-                      {link.platform === 'Curriculum' ? 'Descargar CV' : link.handle}
+                      {link.platform === 'Curriculum' ? strings.downloadCv : link.handle}
                       {link.external && (
                         <>
                           <LuArrowUpRight aria-hidden="true" />
-                          <VisuallyHidden> (se abre en una pestaña nueva)</VisuallyHidden>
+                          <VisuallyHidden>{common.newTab}</VisuallyHidden>
                         </>
                       )}
                     </Link>
@@ -104,7 +102,7 @@ export const ContactSection = ({ socialLinks, cvHref, number, id }: ContactSecti
             </Box>
 
             <Box>
-              <ContactForm />
+              <ContactForm locale={locale} strings={strings.form} />
             </Box>
           </Grid>
         </Panel>

@@ -2,8 +2,8 @@
 
 import { Box, chakra, type SystemStyleObject } from "@chakra-ui/react";
 import type { MouseEvent, ReactNode, SVGProps } from "react";
+import type { DiagramStrings } from "../i18n";
 import {
-  diagramDescription,
   diagramEdges,
   diagramLayouts,
   diagramNodes,
@@ -103,6 +103,8 @@ const nodeRadius = (node: DiagramNode, unit: number) => {
 
 interface NodeMarkProps {
   node: DiagramNode;
+  /** Localized visible label. */
+  label: string;
   layout: DiagramLayout;
   /** Present in the sequence: whether the node is lit and when it switches. */
   lit?: boolean;
@@ -111,8 +113,8 @@ interface NodeMarkProps {
   onActivate?: (id: DiagramNodeId, event: MouseEvent<Element>) => void;
 }
 
-const NodeMark = ({ node, layout, lit, delay = 0, link, onActivate }: NodeMarkProps) => {
-  const { at, label } = layout.nodes[node.id];
+const NodeMark = ({ node, label, layout, lit, delay = 0, link, onActivate }: NodeMarkProps) => {
+  const { at, label: placement } = layout.nodes[node.id];
   const { unit } = layout;
   const cx = at.col * unit;
   const cy = at.row * unit;
@@ -134,7 +136,7 @@ const NodeMark = ({ node, layout, lit, delay = 0, link, onActivate }: NodeMarkPr
   const showLabel = node.kind !== "terminal" || inCircuit;
   const labelText = showLabel && (
     <text
-      {...labelPositions[label ?? "e"]}
+      {...labelPositions[placement ?? "e"]}
       className="node-fill"
       style={{
         fill: inCircuit && !lit ? muted : ink,
@@ -144,7 +146,7 @@ const NodeMark = ({ node, layout, lit, delay = 0, link, onActivate }: NodeMarkPr
         ...switchStyle,
       }}
     >
-      {node.label}
+      {label}
     </text>
   );
 
@@ -212,12 +214,13 @@ const NodeMark = ({ node, layout, lit, delay = 0, link, onActivate }: NodeMarkPr
 interface DiagramSvgProps {
   layout: DiagramLayout;
   title: string;
+  nodeLabels: DiagramStrings["nodes"];
   circuit?: CircuitState;
   nodeLinks?: Partial<Record<DiagramNodeId, DiagramNodeLink>>;
   onNodeActivate?: (id: DiagramNodeId, event: MouseEvent<Element>) => void;
 }
 
-const DiagramSvg = ({ layout, title, circuit, nodeLinks, onNodeActivate }: DiagramSvgProps) => {
+const DiagramSvg = ({ layout, title, nodeLabels, circuit, nodeLinks, onNodeActivate }: DiagramSvgProps) => {
   const { unit } = layout;
   const titleId = `wiring-diagram-${layout.id}-title`;
   const lit = new Set(circuit?.lit);
@@ -291,6 +294,7 @@ const DiagramSvg = ({ layout, title, circuit, nodeLinks, onNodeActivate }: Diagr
           <NodeMark
             key={node.id}
             node={node}
+            label={nodeLabels[node.id]}
             layout={layout}
             lit={circuit ? lit.has(node.id) : undefined}
             delay={circuit && lit.has(node.id) ? (delays[node.id] ?? 0) : 0}
@@ -316,6 +320,8 @@ const terminalSlotPosition = (layout: DiagramLayout) => {
 export type WiringDiagramVariant = "hero" | "sequence";
 
 export interface WiringDiagramProps {
+  /** Localized node labels and the diagram's accessible description. */
+  labels: DiagramStrings;
   /**
    * `hero`: the full-width circuit in full color (narrow / medium / wide).
    * `sequence`: the compact strip and the stage column, lit by `circuit`.
@@ -337,6 +343,7 @@ export interface WiringDiagramProps {
  * re-laid on the grid instead of being shrunk on narrow screens.
  */
 export const WiringDiagram = ({
+  labels,
   variant = "hero",
   terminalSlot,
   circuit,
@@ -357,7 +364,8 @@ export const WiringDiagram = ({
         <DiagramSvg
           key={layout.id}
           layout={layout}
-          title={diagramDescription}
+          title={labels.description}
+          nodeLabels={labels.nodes}
           circuit={circuit}
           nodeLinks={nodeLinks}
           onNodeActivate={onNodeActivate}

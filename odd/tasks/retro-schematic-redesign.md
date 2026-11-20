@@ -62,14 +62,15 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 | 01 | `feat/retro-schematic-redesign-01-foundation` | T1 | `f0d7305` |
 | 02 | `feat/retro-schematic-redesign-02-hero` | T2 | `d6447ba` |
 | 03 | `feat/retro-schematic-redesign-03-console` | T3 | `f07ade0` |
-| 04 | `feat/retro-schematic-redesign-04-sequence` | T4 | — |
+| 04 | `feat/retro-schematic-redesign-04-sequence` | T4 | `cdb1c49` |
+| 05 | `feat/retro-schematic-redesign-05-i18n` | T5 | — |
 
 ## Tasks
 
 - [x] T1 — Foundation: palette and grid tokens, display and mono fonts, light paper ground (drop forced dark), panel/button primitives in the world's grammar. Commit docs (`PRODUCT.md`, `.impeccable/` committed files, this document) alongside.
 - [x] T2 — Hero: name, red rule, SVG wiring diagram with stack nodes, CTA and CV at the terminal node, responsive.
 - [x] T3 — Console: three.js / react-three-fiber beige compact CRT from primitives, amber terminal UI adapted from the Framer PipBoy component (boot, tabs, scanlines, typing), HTML screen, non-WebGL fallback.
-- [ ] T4 — Scroll sequence: pinned diagram + console, scroll-driven current (stroke-dashoffset) and node activation, console content per node (stack layers, roles, projects), click-to-jump, reduced motion, mobile layout, contact panel closing the circuit.
+- [x] T4 — Scroll sequence: pinned diagram + console, scroll-driven current (stroke-dashoffset) and node activation, console content per node (stack layers, roles, projects), click-to-jump, reduced motion, mobile layout, contact panel closing the circuit.
 - [ ] T5 — Bilingual ES/EN: locale switch, UI dictionaries, repository locale parameter with fallback to the available language.
 - [ ] T6 — Finish: first-viewport captures, detector, impeccable finish review, documenter writes DESIGN.md.
 
@@ -91,6 +92,7 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 | T1 | done | `f0d7305` | lint 0 errors (19 warnings, pre-existing/generated); `tsc --noEmit` pass (parent re-run pass); build compiles then fails on missing RESEND/Sanity env (environmental) | medium, review_due false (`under_budget`), pending in slice |
 | T2 | done | `d6447ba` | lint 0 errors; `tsc --noEmit` pass (parent re-run pass); build pass without env (mock fallback); screenshots 1440/1280/768/390, parent viewed 1440 | medium, review_due false (`under_budget`, 1956 lines base-diff reported) |
 | T3 | done | `f07ade0` | lint 0 errors; `tsc --noEmit` pass (parent re-run pass); build pass (three.js lazy chunk); WebGL verified headless (SwiftShader) at 1440/390, fallback and reduced motion checked; parent viewed final pair | medium, review_due false (`under_budget` reported at 4350 base-diff lines; flagged as suspicious to the owner) |
+| T4 | done | `cdb1c49` | writer: lint 0 errors, tsc pass, runtime 8 steps at 1440/390 (console switches per step), click/Enter jump, reduced motion, no-JS list; parent: dropped `--turbopack` (cause of React #418 per writer's webpack vs turbopack test), fixed mock Daka period to CV (Oct 2025), re-ran tsc pass and `npm run build` pass; parent viewed step 5 capture | medium, review_due false (`under_budget`, 6047 base-diff lines); a transient run during an index.lock reported high/0 lines and was discarded |
 
 ## Known environmental failures
 
@@ -106,11 +108,12 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 
 ## Follow-ups (from T2)
 
-- Sections below the hero are not aligned to the grid frame yet (T4 restructures them).
-- The fixed footer covers the bottom of short screens (T4/T6).
+- Resolved in T4: sections restructured on the grid frame; footer is static.
+- Motion review (impeccable motion reviewer) not run yet: T6.
+- Mock project images return 404 (mock content).
 - Mock work logo `/images/tiendas-daka.png` is missing (mock content).
-- Pre-existing production hydration error (React #418), present without the console (T3).
-- With JS disabled the page shows nothing because of `app/loading.tsx` streaming (pre-existing).
+- Resolved in T4: React #418 came from turbopack production builds; `build` now uses webpack.
+- Resolved in T4: root `app/loading.tsx` removed; no-JS renders the step list.
 - Phone console text bottoms out at 11px (T3).
 - `PortfolioRepository` interface lives in the singleton file; consider moving it to `domain/`.
 
@@ -123,4 +126,4 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 
 ## Next step
 
-Run T4 (pinned scroll sequence) on slice 04; Intelix details pending from the owner.
+Run T5 (bilingual ES/EN) on slice 05; Intelix details pending from the owner.

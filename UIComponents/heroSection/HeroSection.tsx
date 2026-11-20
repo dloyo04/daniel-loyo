@@ -1,5 +1,6 @@
 import { Presentation } from "@/features";
 import { Box, Flex, Heading, Text } from "@chakra-ui/react";
+import type { DiagramStrings, HeroStrings } from "../i18n";
 import { GridFrame } from "../shared/GridFrame";
 import { HazardRule } from "../shared/HazardRule";
 import { HeroActions } from "./HeroActions";
@@ -9,6 +10,10 @@ interface HeroSectionProps {
   presentation: Presentation;
   contactHref: string;
   cvHref: string;
+  strings: HeroStrings;
+  diagramLabels: DiagramStrings;
+  /** Visually hidden note for links that open in a new tab. */
+  newTabLabel: string;
 }
 
 /**
@@ -17,7 +22,14 @@ interface HeroSectionProps {
  * Every block height is a whole number of grid cells, so the diagram nodes sit
  * on the page grid.
  */
-export const HeroSection = ({ presentation, contactHref, cvHref }: HeroSectionProps) => {
+export const HeroSection = ({
+  presentation,
+  contactHref,
+  cvHref,
+  strings,
+  diagramLabels,
+  newTabLabel,
+}: HeroSectionProps) => {
   return (
     <Box as="section" aria-labelledby="hero-title" position="relative">
       <GridFrame>
@@ -74,7 +86,12 @@ export const HeroSection = ({ presentation, contactHref, cvHref }: HeroSectionPr
       </Box>
 
       <GridFrame>
-        <WiringDiagram terminalSlot={<HeroActions contactHref={contactHref} cvHref={cvHref} />} />
+        <WiringDiagram
+          labels={diagramLabels}
+          terminalSlot={
+            <HeroActions contactHref={contactHref} cvHref={cvHref} strings={strings} newTabLabel={newTabLabel} />
+          }
+        />
       </GridFrame>
     </Box>
   );

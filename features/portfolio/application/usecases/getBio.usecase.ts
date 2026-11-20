@@ -1,6 +1,6 @@
-import { Bio } from "../../domain";
+import { Bio, Locale } from "../../domain";
 import { portfolioRepository } from "../../infrastructure";
 
-export const getBioUseCase = async (): Promise<Bio> => {
-  return portfolioRepository.getBio();
+export const getBioUseCase = async (locale: Locale): Promise<Bio> => {
+  return portfolioRepository.getBio(locale);
 };

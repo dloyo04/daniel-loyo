@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ConsoleFallback } from "./ConsoleFallback";
-import { ConsoleScreen } from "./ConsoleScreen";
+import { ConsoleScreen, type ConsoleScreenStrings } from "./ConsoleScreen";
 import { usePrefersReducedMotion, useInViewOnce, useWebGLSupport } from "./console.hooks";
 import { CONSOLE_SCREEN_ASPECT, tabForNode, type ConsoleContent, type ConsoleTabId } from "./console.types";
 import styles from "./RetroConsole.module.css";
@@ -27,7 +27,9 @@ export interface RetroConsoleProps {
   /** Tab picked by the visitor or requested by a node activation. */
   onTabChange?: (tab: ConsoleTabId) => void;
   /** Accessible name of the console region. */
-  label?: string;
+  label: string;
+  /** Terminal UI strings in the page language. */
+  strings: ConsoleScreenStrings;
 }
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
@@ -57,7 +59,8 @@ export const RetroConsole = ({
   activeTab,
   defaultTab = "perfil",
   onTabChange,
-  label = "Consola",
+  label,
+  strings,
 }: RetroConsoleProps) => {
   const idPrefix = useId();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -107,6 +110,7 @@ export const RetroConsole = ({
     onTabChange: selectTab,
     reducedMotion,
     onEngage: engage,
+    strings,
   };
 
   return (

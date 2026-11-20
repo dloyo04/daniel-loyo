@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { LuArrowDown, LuArrowUp } from "react-icons/lu";
+import type { ConsoleScreenStrings } from "../console/ConsoleScreen";
 import { RetroConsole } from "../console/RetroConsole";
 import { tabForNode, type ConsoleContent, type ConsoleEntry } from "../console/console.types";
 import { CURRENT_SLOT_MS, WiringDiagram, type DiagramNodeLink } from "../heroSection/WiringDiagram";
 import type { DiagramNodeId } from "../heroSection/wiringDiagram.data";
+import { formatMessage, type DiagramStrings, type SequenceStrings } from "../i18n";
 import { GridFrame } from "../shared/GridFrame";
 import { SectionHeader } from "../shared/SectionHeader";
 import { SignalButton } from "../shared/SignalButton";
@@ -15,7 +17,15 @@ import styles from "./CircuitSequence.module.css";
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /** Real text of one step: the same record the console shows, as an article. */
-const StepArticle = ({ entry, heading }: { entry: ConsoleEntry; heading: string }) => (
+const StepArticle = ({
+  entry,
+  heading,
+  technologiesLabel,
+}: {
+  entry: ConsoleEntry;
+  heading: string;
+  technologiesLabel: string;
+}) => (
   <article className={styles.article}>
     <h3 className={styles.articleTitle}>{heading}</h3>
     {entry.meta && entry.meta.length > 0 && <p className={styles.articleMeta}>{entry.meta.join(" · ")}</p>}
@@ -25,7 +35,7 @@ const StepArticle = ({ entry, heading }: { entry: ConsoleEntry; heading: string 
       </p>
     ))}
     {entry.tags && entry.tags.length > 0 && (
-      <ul className={styles.articleTags} aria-label="Tecnologías">
+      <ul className={styles.articleTags} aria-label={technologiesLabel}>
         {entry.tags.map((tag) => (
           <li key={tag}>{tag}</li>
         ))}
@@ -39,6 +49,11 @@ export interface CircuitSequenceProps {
   steps: SequenceStep[];
   /** Section number in the page's numbered headers. */
   number: number;
+  strings: SequenceStrings;
+  diagramLabels: DiagramStrings;
+  /** Accessible name of the console region. */
+  consoleLabel: string;
+  consoleStrings: ConsoleScreenStrings;
 }
 
 /**
@@ -51,7 +66,15 @@ export interface CircuitSequenceProps {
  * while the stage runs, a plain list when scripting is off), so the content
  * is readable without the stage and by assistive technology and crawlers.
  */
-export const CircuitSequence = ({ content, steps, number }: CircuitSequenceProps) => {
+export const CircuitSequence = ({
+  content,
+  steps,
+  number,
+  strings,
+  diagramLabels,
+  consoleLabel,
+  consoleStrings,
+}: CircuitSequenceProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const count = steps.length;
   // `from` is the previous step: the current travels from there to `index`.
@@ -111,10 +134,13 @@ export const CircuitSequence = ({ content, steps, number }: CircuitSequenceProps
     const links: Partial<Record<DiagramNodeId, DiagramNodeLink>> = {};
     for (const [nodeId, index] of Object.entries(targets) as [DiagramNodeId, number][]) {
       const target = steps[index];
-      links[nodeId] = { href: `#${target.anchor}`, label: `Ir al paso ${pad(index + 1)}: ${target.label}` };
+      links[nodeId] = {
+        href: `#${target.anchor}`,
+        label: formatMessage(strings.goToStep, { number: pad(index + 1), label: target.label }),
+      };
     }
     return links;
-  }, [steps, targets]);
+  }, [steps, targets, strings.goToStep]);
 
   const handleNodeActivate = useCallback(
     (nodeId: DiagramNodeId, event: MouseEvent<Element>) => {
@@ -135,23 +161,24 @@ export const CircuitSequence = ({ content, steps, number }: CircuitSequenceProps
     [step, steps, view.from],
   );
 
-  const layers = litLayerLabels(step);
+  const layers = litLayerLabels(step, diagramLabels.nodes);
+  const technologiesLabel = consoleStrings.technologies;
   const intro = content.tabs.perfil[0];
   const titleId = "sequence-title";
 
   return (
     <section aria-labelledby={titleId} className={styles.section}>
-      {intro && <StepArticle entry={intro} heading="Perfil" />}
+      {intro && <StepArticle entry={intro} heading={strings.intro} technologiesLabel={technologiesLabel} />}
 
       <div ref={trackRef} className={styles.track}>
         <div className={styles.stage}>
           <GridFrame className={styles.frame}>
             <div className={styles.bar}>
-              <SectionHeader id={titleId} number={number} label="Circuito" />
+              <SectionHeader id={titleId} number={number} label={strings.title} />
               <div className={styles.indicator}>
                 <SignalButton
                   className={styles.stepButton}
-                  aria-label="Paso anterior"
+                  aria-label={strings.previous}
                   disabled={view.index === 0}
                   onClick={() => goToStep(view.index - 1)}
                 >
@@ -164,7 +191,7 @@ export const CircuitSequence = ({ content, steps, number }: CircuitSequenceProps
                 </p>
                 <SignalButton
                   className={styles.stepButton}
-                  aria-label="Paso siguiente"
+                  aria-label={strings.next}
                   disabled={view.index === count - 1}
                   onClick={() => goToStep(view.index + 1)}
                 >
@@ -175,13 +202,14 @@ export const CircuitSequence = ({ content, steps, number }: CircuitSequenceProps
 
             <div className={styles.diagram}>
               <WiringDiagram
+                labels={diagramLabels}
                 variant="sequence"
                 circuit={circuit}
                 nodeLinks={nodeLinks}
                 onNodeActivate={handleNodeActivate}
               />
               <p className={styles.readout}>
-                <span className={styles.readoutKey}>Capas:</span> {layers.length > 0 ? layers.join(" / ") : "—"}
+                <span className={styles.readoutKey}>{strings.layers}</span> {layers.length > 0 ? layers.join(" / ") : "—"}
               </p>
             </div>
 
@@ -190,7 +218,8 @@ export const CircuitSequence = ({ content, steps, number }: CircuitSequenceProps
                 content={content}
                 activeNodeId={step.nodeId}
                 defaultTab={tabForNode(steps[0].nodeId)}
-                label="Consola de Daniel Loyo"
+                label={consoleLabel}
+                strings={consoleStrings}
               />
             </div>
           </GridFrame>
@@ -201,7 +230,13 @@ export const CircuitSequence = ({ content, steps, number }: CircuitSequenceProps
             const entry = content.nodes[item.nodeId];
             return (
               <li key={item.anchor} id={item.anchor} className={styles.step}>
-                {entry && <StepArticle entry={entry} heading={`${pad(index + 1)} · ${entry.title}`} />}
+                {entry && (
+                  <StepArticle
+                    entry={entry}
+                    heading={`${pad(index + 1)} · ${entry.title}`}
+                    technologiesLabel={technologiesLabel}
+                  />
+                )}
               </li>
             );
           })}

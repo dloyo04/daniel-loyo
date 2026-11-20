@@ -1,6 +1,6 @@
 /**
  * Static model of the hero wiring diagram: the full stack drawn as one
- * schematic. Nodes and edges are layout independent (ids, labels, signal
+ * schematic. Nodes and edges are layout independent (ids, kinds, signal
  * colors); each responsive layout places them on its own grid in cell units,
  * so 1 grid unit always equals one cell of the page's visible grid.
  *
@@ -45,9 +45,9 @@ export interface GridPoint {
 /** Where a node's label sits: above-right, right, centered below, or centered above. */
 export type LabelPlacement = "ne" | "e" | "s" | "n";
 
+/** A node of the schematic; its visible label is localized (`DiagramStrings.nodes` in `UIComponents/i18n`). */
 export interface DiagramNode {
   id: DiagramNodeId;
-  label: string;
   kind: DiagramNodeKind;
 }
 
@@ -83,14 +83,14 @@ export interface DiagramLayout {
 }
 
 export const diagramNodes: DiagramNode[] = [
-  { id: "mobile", label: "MÓVIL", kind: "layer" },
-  { id: "api", label: "API · AWS", kind: "layer" },
-  { id: "data", label: "DATOS", kind: "layer" },
-  { id: "erp", label: "ERP · SAP", kind: "layer" },
-  { id: "kotlin", label: "KOTLIN", kind: "language" },
-  { id: "go", label: "GO", kind: "language" },
-  { id: "python", label: "PYTHON", kind: "language" },
-  { id: "terminal", label: "CONTACTO", kind: "terminal" },
+  { id: "mobile", kind: "layer" },
+  { id: "api", kind: "layer" },
+  { id: "data", kind: "layer" },
+  { id: "erp", kind: "layer" },
+  { id: "kotlin", kind: "language" },
+  { id: "go", kind: "language" },
+  { id: "python", kind: "language" },
+  { id: "terminal", kind: "terminal" },
 ];
 
 /** Main current in hazard red; mobile branch in amber; backend languages in cobalt. */
@@ -103,10 +103,6 @@ export const diagramEdges: DiagramEdge[] = [
   { id: "api-go", from: "api", to: "go", signal: "cobalt" },
   { id: "api-python", from: "api", to: "python", signal: "cobalt" },
 ];
-
-/** Accessible description of the whole diagram (the visible labels stay real text). */
-export const diagramDescription =
-  "Esquema del stack completo: Móvil, con Kotlin, conecta con API · AWS, con Go y Python; la API conecta con Datos, Datos con ERP · SAP, y el circuito termina en contacto.";
 
 /** Phones: a vertical re-lay of the circuit, 10 cells wide. */
 const narrow: DiagramLayout = {

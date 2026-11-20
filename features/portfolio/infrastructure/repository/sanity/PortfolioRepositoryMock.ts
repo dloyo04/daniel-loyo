@@ -1,6 +1,7 @@
 
 
 import { Project, SocialLink, Bio, Presentation, WorkExperience } from '../../../domain/portfolio.types';
+import type { Locale } from '../../../domain/locale';
 
 
 export const mockProjects: Project[] = [
@@ -72,24 +73,84 @@ export const mockPresentation: Presentation = {
 };
 
 /**
+ * English versions of the mock records: only the translatable text, keyed by
+ * record id; ids, URLs, images and tags are shared with the Spanish records.
+ */
+const englishProjectText: Record<string, Pick<Project, 'period' | 'description'>> = {
+  'proj-1': {
+    period: '2023 - Present',
+    description: 'A complete web platform for managing products and orders, built with Clean Architecture and Next.js.',
+  },
+  'proj-2': {
+    period: '2020 - 2022',
+    description: 'The same site you are looking at now, focused on animations and a smooth user experience.',
+  },
+};
+
+const englishWorkText: Record<string, Pick<WorkExperience, 'period' | 'title' | 'description'>> = {
+  'work-1': {
+    period: 'October 2025 - Present',
+    title: 'Full Stack Developer',
+    description: 'Full Stack Developer responsible for and in charge of the project for managing and automating expenses and international maritime goods imports. Responsible for the architecture and end-to-end development of an application for national expense management and import logistics. Complete backend development with NestJS, including the REST API, business logic, relational database modeling with TypeORM, master data management and an end-to-end traceability and audit system. Building and maintaining the user interface (UI/UX) with Vue.js for administration in a dashboard interface. Integration with SAP to synchronize advance invoices and payments, automating internal processes and improving control of shipping management.',
+  },
+};
+
+const englishBio: Bio = {
+  heading: 'A little about me',
+  paragraphs: [
+    'I am a developer passionate about building intuitive, performant user interfaces.',
+    'With experience in the React ecosystem and a strong focus on software architecture, I aim to turn complex ideas into elegant, functional digital products.',
+  ],
+};
+
+const englishSocialHandles: Partial<Record<SocialLink['platform'], string>> = {
+  Curriculum: 'My CV',
+};
+
+interface MockContent {
+  projects: Project[];
+  workExperience: WorkExperience[];
+  bio: Bio;
+  socialLinks: SocialLink[];
+  presentation: Presentation;
+}
+
+const mockContent: Record<Locale, MockContent> = {
+  es: {
+    projects: mockProjects,
+    workExperience: mockWorkExperience,
+    bio: mockBio,
+    socialLinks: mockSocialLinks,
+    presentation: mockPresentation,
+  },
+  en: {
+    projects: mockProjects.map((project) => ({ ...project, ...englishProjectText[project.id] })),
+    workExperience: mockWorkExperience.map((work) => ({ ...work, ...englishWorkText[work.id] })),
+    bio: englishBio,
+    socialLinks: mockSocialLinks.map((link) => ({ ...link, handle: englishSocialHandles[link.platform] ?? link.handle })),
+    presentation: mockPresentation,
+  },
+};
+
+/**
  * In-memory repository with the same public contract as
  * `PortfolioRepositorySanity`, used when Sanity is not configured
  * (local development and builds without environment variables).
  */
 export class PortfolioRepositoryMock {
-  async getAllProjects(): Promise<Project[]> {
-    return mockProjects;
+  async getAllProjects(locale: Locale): Promise<Project[]> {
+    return mockContent[locale].projects;
   }
-  async getBio(): Promise<Bio> {
-    return mockBio;
+  async getBio(locale: Locale): Promise<Bio> {
+    return mockContent[locale].bio;
   }
-  async getPresentation(): Promise<Presentation> {
-    return mockPresentation;
+  async getPresentation(locale: Locale): Promise<Presentation> {
+    return mockContent[locale].presentation;
   }
-  async getSocialLinks(): Promise<SocialLink[]> {
-    return mockSocialLinks;
+  async getSocialLinks(locale: Locale): Promise<SocialLink[]> {
+    return mockContent[locale].socialLinks;
   }
-  async getAllWorkExperience(): Promise<WorkExperience[]> {
-    return mockWorkExperience;
+  async getAllWorkExperience(locale: Locale): Promise<WorkExperience[]> {
+    return mockContent[locale].workExperience;
   }
 }

@@ -1,6 +1,7 @@
 export * from "./console"
 export * from "./contactSection"
 export * from "./heroSection"
+export * from "./i18n"
 export * from "./sequence"
 export * from "./shared"
 export * from "./siteFooter"

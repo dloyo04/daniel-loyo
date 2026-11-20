@@ -7,6 +7,7 @@ import {
   type DiagramEdgeId,
   type DiagramNodeId,
 } from "../heroSection/wiringDiagram.data";
+import type { DiagramStrings } from "../i18n";
 
 /**
  * Step model of the pinned scroll sequence: plain serializable data, built on
@@ -76,8 +77,6 @@ const TAG_LAYERS: Record<string, DiagramNodeId[]> = {
 
 const nodeOrder = (id: DiagramNodeId) => diagramNodes.findIndex((node) => node.id === id);
 
-const labelOf = (id: DiagramNodeId) => diagramNodes.find((node) => node.id === id)?.label ?? id;
-
 /** Diagram nodes a role or project touched, from its tags; unmapped tags are ignored. */
 export const layersForTags = (tags: Tag[]): DiagramNodeId[] => {
   const lit = new Set<DiagramNodeId>();
@@ -96,20 +95,22 @@ const toAnchor = (nodeId: string) => `paso-${nodeId.toLowerCase().replace(/[^a-z
 export interface SequenceSourceData {
   workExperience: WorkExperience[];
   projects: Project[];
+  /** Diagram node labels in the page language, for the layer and terminal steps. */
+  nodeLabels: DiagramStrings["nodes"];
 }
 
 /**
  * Steps in order: the stack layers (mobile, api, data, erp), then one step
  * per role and per project, then the terminal where the circuit closes.
  */
-export const buildSequenceSteps = ({ workExperience, projects }: SequenceSourceData): SequenceStep[] => {
+export const buildSequenceSteps = ({ workExperience, projects, nodeLabels }: SequenceSourceData): SequenceStep[] => {
   const layers = LAYER_ORDER.map((id, index): SequenceStep => {
     const subs = SUB_NODES[id] ?? [];
     return {
       anchor: toAnchor(id),
       nodeId: id,
       kind: "layer",
-      label: labelOf(id),
+      label: nodeLabels[id],
       lit: [id, ...subs],
       // The current has travelled the main path up to this layer and feeds its languages.
       energized: [
@@ -136,7 +137,7 @@ export const buildSequenceSteps = ({ workExperience, projects }: SequenceSourceD
     anchor: toAnchor("terminal"),
     nodeId: "terminal",
     kind: "terminal",
-    label: labelOf("terminal"),
+    label: nodeLabels.terminal,
     lit: diagramNodes.map((node) => node.id),
     energized: diagramEdges.map((edge) => edge.id),
   };
@@ -189,7 +190,7 @@ export const switchDelays = (
 };
 
 /** Labels of the lit stack layers, for the stage readout. */
-export const litLayerLabels = (step: SequenceStep): string[] =>
+export const litLayerLabels = (step: SequenceStep, nodeLabels: DiagramStrings["nodes"]): string[] =>
   step.lit
     .filter((id) => diagramNodes.find((node) => node.id === id)?.kind === "layer")
-    .map(labelOf);
+    .map((id) => nodeLabels[id]);

@@ -1,24 +1,24 @@
 "use client";
 
 import { Field, HStack, Input, Text, Textarea, VStack, type SystemStyleObject } from '@chakra-ui/react';
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useMemo } from 'react';
 import { useFormStatus } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { LuArrowRight } from 'react-icons/lu';
 import { FormState, sendContactFormAction } from '@/features/portfolio/application/action/sendContactEMail.action';
+import { createContactSchema, type ContactFormValues } from '@/features/portfolio/application/action/contactForm.schema';
+import type { Locale } from '@/features/portfolio/domain/locale';
+import type { ContactStrings } from '../i18n';
 import { toaster } from '@/components/ui/toaster';
 import { SignalButton } from '../shared/SignalButton';
 
-const contactSchema = z.object({
-  email: z.email({ message: 'Por favor, introduce un email válido.' }),
-  message: z.string().min(10, { message: 'El mensaje debe tener al menos 10 caracteres.' }),
-});
-
-type ContactFormValues = z.infer<typeof contactSchema>;
+type ContactFormStrings = ContactStrings['form'];
 
 interface ContactFormProps {
+  /** Page language: validation and the server's reply come back in it. */
+  locale: Locale;
+  strings: ContactFormStrings;
   /** Shows a cancel button and is called after a successful send (e.g. to close the form). */
   onCancel?: () => void;
 }
@@ -53,17 +53,18 @@ const errorStyles: SystemStyleObject = {
   color: 'accent',
 };
 
-function SubmitButton() {
+function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
     <SignalButton type="submit" loading={pending} trailing={<LuArrowRight aria-hidden="true" />}>
-      Enviar mensaje
+      {label}
     </SignalButton>
   );
 }
 
-export const ContactForm = ({ onCancel }: ContactFormProps) => {
+export const ContactForm = ({ locale, strings, onCancel }: ContactFormProps) => {
   const initialState: FormState = { status: 'idle', message: '' };
+  const contactSchema = useMemo(() => createContactSchema(locale), [locale]);
   const [state, formAction] = useActionState(sendContactFormAction, initialState);
 
   const {
@@ -78,8 +79,8 @@ export const ContactForm = ({ onCancel }: ContactFormProps) => {
     if (state.status === 'success') {
       setTimeout(() => {
         toaster.create({
-          title: "Mensaje enviado",
-          description: "Gracias por contactarme. Te responderé pronto.",
+          title: strings.sentTitle,
+          description: strings.sentDescription,
           type: "success",
           duration: 7000,
           closable: true,
@@ -91,7 +92,7 @@ export const ContactForm = ({ onCancel }: ContactFormProps) => {
     if (state.status === 'error' && !state.errors) {
       setTimeout(() => {
         toaster.create({
-          title: "Error al enviar",
+          title: strings.errorTitle,
           description: state.message,
           type: "error",
           duration: 5000,
@@ -99,13 +100,14 @@ export const ContactForm = ({ onCancel }: ContactFormProps) => {
         });
       }, 0);
     }
-  }, [state, onCancel, reset]);
+  }, [state, onCancel, reset, strings]);
 
   return (
     <form action={formAction}>
+      <input type="hidden" name="locale" value={locale} />
       <VStack gap="5" align="stretch">
         <Field.Root invalid={!!clientErrors.email || !!state.errors?.email}>
-          <Field.Label textStyle="label">Tu correo</Field.Label>
+          <Field.Label textStyle="label">{strings.email}</Field.Label>
           <Input {...register('email')} type="email" autoComplete="email" css={fieldStyles} />
           <Field.ErrorText css={errorStyles}>
             {clientErrors.email?.message || state.errors?.email?.[0]}
@@ -113,7 +115,7 @@ export const ContactForm = ({ onCancel }: ContactFormProps) => {
         </Field.Root>
 
         <Field.Root invalid={!!clientErrors.message || !!state.errors?.message}>
-          <Field.Label textStyle="label">Mensaje</Field.Label>
+          <Field.Label textStyle="label">{strings.message}</Field.Label>
           <Textarea {...register('message')} rows={4} css={{ ...fieldStyles, paddingBlock: '2', resize: 'vertical' }} />
           <Field.ErrorText css={errorStyles}>
             {clientErrors.message?.message || state.errors?.message?.[0]}
@@ -121,8 +123,8 @@ export const ContactForm = ({ onCancel }: ContactFormProps) => {
         </Field.Root>
 
         <HStack justify={onCancel ? "space-between" : "flex-end"} gap="3" flexWrap="wrap">
-          {onCancel && <SignalButton onClick={onCancel}>Cancelar</SignalButton>}
-          <SubmitButton />
+          {onCancel && <SignalButton onClick={onCancel}>{strings.cancel}</SignalButton>}
+          <SubmitButton label={strings.submit} />
         </HStack>
 
         {state.status === 'error' && (

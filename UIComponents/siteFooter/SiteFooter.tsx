@@ -1,15 +1,10 @@
 import { Box, Link, Text, VisuallyHidden, type LinkProps } from '@chakra-ui/react';
 import { LuArrowUpRight } from 'react-icons/lu';
 import type { SocialLink } from '@/features/portfolio/domain/portfolio.types';
+import type { CommonStrings, FooterStrings } from '../i18n';
 import { GridFrame } from '../shared/GridFrame';
 
 const FOOTER_PLATFORMS: SocialLink['platform'][] = ['GitHub', 'LinkedIn', 'Curriculum'];
-
-const PLATFORM_LABEL: Partial<Record<SocialLink['platform'], string>> = {
-  GitHub: 'GitHub',
-  LinkedIn: 'LinkedIn',
-  Curriculum: 'CV.PDF',
-};
 
 const footerLinkStyles: LinkProps = {
   textStyle: 'label',
@@ -29,6 +24,8 @@ export interface SiteFooterProps {
   socialLinks: SocialLink[];
   /** Served CV; replaces a CMS curriculum link that has no real URL. */
   cvHref: string;
+  strings: FooterStrings;
+  common: Pick<CommonStrings, 'platforms' | 'newTab'>;
 }
 
 /**
@@ -36,7 +33,7 @@ export interface SiteFooterProps {
  * component: the year is rendered once on the server, so it never differs
  * between the server HTML and the client.
  */
-export const SiteFooter = ({ name, socialLinks, cvHref }: SiteFooterProps) => {
+export const SiteFooter = ({ name, socialLinks, cvHref, strings, common }: SiteFooterProps) => {
   const year = new Date().getFullYear();
   const links = socialLinks
     .filter((link) => FOOTER_PLATFORMS.includes(link.platform))
@@ -58,12 +55,12 @@ export const SiteFooter = ({ name, socialLinks, cvHref }: SiteFooterProps) => {
         <Text textStyle="muted">
           © {year} {name}
         </Text>
-        <Box as="nav" aria-label="Redes" display="flex" flexWrap="wrap" columnGap="6">
+        <Box as="nav" aria-label={strings.linksLabel} display="flex" flexWrap="wrap" columnGap="6">
           {links.map((link) => (
             <Link key={link.platform} href={link.href} target="_blank" rel="noopener noreferrer" {...footerLinkStyles}>
-              {PLATFORM_LABEL[link.platform]}
+              {common.platforms[link.platform]}
               <LuArrowUpRight aria-hidden="true" />
-              <VisuallyHidden> (se abre en una pestaña nueva)</VisuallyHidden>
+              <VisuallyHidden>{common.newTab}</VisuallyHidden>
             </Link>
           ))}
         </Box>
