@@ -53,9 +53,15 @@ The current hero subtitle ("Software Developer - Focused in Frontend") is outdat
 
 ## Evidence on Hand
 
-- Work experience: Tiendas Daka, Full Stack Developer (NestJS, Vue.js, TypeORM, PostgreSQL, SAP integration). Intelix experience pending details.
-- Projects in the mock repository: Mercadito Ecommerce (Next.js, Clean Architecture), Avoshop Ecommerce (Next.js, Framer Motion).
-- CV: `public/CV.pdf`.
+- Source of truth for past experience: the owner's CV (`CV-Daniel-Software-Developer.pdf`, Spanish, downloaded 2026-11-20). It lists:
+  - Work: Tiendas Daka, Full Stack Developer (October 2025 – present): end-to-end owner of a new app for national expense management and international maritime import logistics; sole owner of the NestJS REST API and business logic and of the Vue.js admin dashboard.
+  - Projects: RaffleApp, full stack platform (August 2025 – present, in development): cross-platform raffle management and sales app serving a Flutter mobile app and a web admin dashboard; RESTful API with Clean Architecture; Prisma data model (users, raffles, tickets, payments); stack Next.js, TypeScript, Prisma, Docker, Flutter, MUI, Tailwind, Feature-Sliced Design. Mercadito, e-commerce catalog (January – February 2025): React, TypeScript, Zustand, TailwindCSS; global state, search filters, cart sidebar without reloads.
+  - Education: Platzi, School of Web Development (December 2022 – present): modern JavaScript, advanced frontend (TypeScript, React, Vue, Next, Nuxt), backend (NestJS, Prisma).
+  - Skills: JavaScript, TypeScript, SQL, HTML5, CSS, Dart; React, Next.js, Docker, NestJS, Prisma, Flutter; Git/GitHub/GitLab, Clean Architecture, Scrum. English B1. Based in Valencia, Venezuela.
+- The CV does not yet include the Intelix experience the owner described (mobile iOS/Kotlin, AWS microservices in JS/Go/Python, stored procedures, Softland/SAP, AWS/WAR/database deployments); its role, period and projects are pending from the owner.
+- Mismatch to resolve: the mock repository describes Mercadito as Next.js + Clean Architecture, while the CV says React + Zustand + TailwindCSS; the CV wins. The mock's "Avoshop Ecommerce" does not appear in the CV.
+- CV file served by the site: `public/CV.pdf` (differs from the newly downloaded CV; replacing it is the owner's call).
+- Personal contact data in the CV (phone) stays off the site unless the owner asks.
 - No testimonials, client logos or metrics on hand; do not fabricate them.
 
 ## Product Principles

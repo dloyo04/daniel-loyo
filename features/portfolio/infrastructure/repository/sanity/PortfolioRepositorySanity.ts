@@ -1,4 +1,4 @@
-import { sanityClient } from "@/lib/sanity.client";
+import { getSanityClient } from "@/lib/sanity.client";
 import { groq, SanityDocument } from "next-sanity";
 import { Bio, Presentation, Project, SocialLink, WorkExperience } from "@/features";
 
@@ -65,20 +65,20 @@ const toDomainWorkExperience = (sanityWork: SanityWorkExperience): WorkExperienc
 
 export class PortfolioRepositorySanity {
   async getAllProjects(): Promise<Project[]> {
-    const sanityProjects = await sanityClient.fetch<SanityProject[]>(projectsQuery);
+    const sanityProjects = await getSanityClient().fetch<SanityProject[]>(projectsQuery);
     return sanityProjects.map(toDomainProject);
   }
   async getBio(): Promise<Bio> {
-    return sanityClient.fetch(bioQuery);
+    return getSanityClient().fetch(bioQuery);
   }
   async getPresentation(): Promise<Presentation> {
-    return sanityClient.fetch(presentationQuery);
+    return getSanityClient().fetch(presentationQuery);
   }
   async getSocialLinks(): Promise<SocialLink[]> {
-    return sanityClient.fetch(socialLinksQuery);
+    return getSanityClient().fetch(socialLinksQuery);
   }
   async getAllWorkExperience(): Promise<WorkExperience[]> {
-    const sanityWorkExperience = await sanityClient.fetch<SanityWorkExperience[]>(workExperienceQuery);
+    const sanityWorkExperience = await getSanityClient().fetch<SanityWorkExperience[]>(workExperienceQuery);
     return sanityWorkExperience.map(toDomainWorkExperience);
   }
 }

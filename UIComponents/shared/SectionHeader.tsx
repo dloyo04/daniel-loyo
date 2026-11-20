@@ -1,3 +1,5 @@
+"use client";
+
 import { Heading, chakra, type HeadingProps } from "@chakra-ui/react";
 
 export interface SectionHeaderProps extends Omit<HeadingProps, "children" | "as"> {

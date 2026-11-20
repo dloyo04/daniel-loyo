@@ -1,3 +1,5 @@
+"use client";
+
 import { Box, chakra, type BoxProps } from "@chakra-ui/react";
 
 export interface HazardRuleProps extends BoxProps {
@@ -25,15 +27,16 @@ const WarningNode = ({ left }: { left: string }) => (
     height={NODE_HEIGHT}
     overflow="visible"
   >
-    <chakra.path
+    {/* Plain SVG children: on chakra.* elements, fill/x/y are read as style
+        props, and presentation attributes do not resolve var(). */}
+    <path
       d="M16 2 L30 26 H2 Z"
-      fill="ground"
-      stroke="accent"
       strokeWidth="2.5"
       strokeLinejoin="miter"
+      style={{ fill: "var(--chakra-colors-ground)", stroke: "var(--chakra-colors-accent)" }}
     />
-    <chakra.rect x="14.75" y="10" width="2.5" height="8.5" fill="accent" />
-    <chakra.rect x="14.75" y="20.5" width="2.5" height="2.5" fill="accent" />
+    <rect x="14.75" y="10" width="2.5" height="8.5" style={{ fill: "var(--chakra-colors-accent)" }} />
+    <rect x="14.75" y="20.5" width="2.5" height="2.5" style={{ fill: "var(--chakra-colors-accent)" }} />
   </chakra.svg>
 );
 

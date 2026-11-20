@@ -1,7 +1,7 @@
-import { Resend } from 'resend';
+import type { Resend } from 'resend';
+import { getResendClient } from '../../singleton/resend';
 import { ContactEmailTemplate } from '../../template';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const emailTo = process.env.CONTACT_EMAIL_TO;
 
 interface SendEmailParams {
@@ -12,6 +12,16 @@ interface SendEmailParams {
 export const sendContactEmail = async ({ email, message }: SendEmailParams) => {
   if (!emailTo) {
     console.error('La variable de entorno no está definida.');
+    throw new Error('El servidor no está configurado para recibir correos.');
+  }
+
+  // Created on first send: a missing API key surfaces as the same
+  // configuration error instead of crashing the module at load time.
+  let resend: Resend;
+  try {
+    resend = getResendClient();
+  } catch (e) {
+    console.error('Error de configuración de Resend:', (e as Error).message);
     throw new Error('El servidor no está configurado para recibir correos.');
   }
 

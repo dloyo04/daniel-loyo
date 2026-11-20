@@ -1,10 +1,6 @@
-import { Box } from "@chakra-ui/react";
+import { Box, type BoxProps } from "@chakra-ui/react";
 
-interface MainContainerProps {
-  children: React.ReactNode;
-}
-
-export const MainContainer = ({ children }: MainContainerProps) => {
+export const MainContainer = ({ children, ...rest }: BoxProps) => {
   return (
     <Box
       as="main"
@@ -16,6 +12,7 @@ export const MainContainer = ({ children }: MainContainerProps) => {
       justifyContent="center"
       py={{ base: 20, md: 28 }}
       px={{ base: 6, md: 0 }}
+      {...rest}
     >
       {children}
     </Box>

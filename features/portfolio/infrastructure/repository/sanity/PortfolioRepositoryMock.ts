@@ -68,8 +68,28 @@ export const mockSocialLinks: SocialLink[] = [
 export const mockPresentation: Presentation = {
   imageUrl: "/images/portrait.png",
   title: "Daniel Loyo",
-  subtitle: "Software Developer - Focused in Frontend",
+  subtitle: "Full Stack Developer",
+};
 
-
-
+/**
+ * In-memory repository with the same public contract as
+ * `PortfolioRepositorySanity`, used when Sanity is not configured
+ * (local development and builds without environment variables).
+ */
+export class PortfolioRepositoryMock {
+  async getAllProjects(): Promise<Project[]> {
+    return mockProjects;
+  }
+  async getBio(): Promise<Bio> {
+    return mockBio;
+  }
+  async getPresentation(): Promise<Presentation> {
+    return mockPresentation;
+  }
+  async getSocialLinks(): Promise<SocialLink[]> {
+    return mockSocialLinks;
+  }
+  async getAllWorkExperience(): Promise<WorkExperience[]> {
+    return mockWorkExperience;
+  }
 }

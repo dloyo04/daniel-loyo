@@ -13,8 +13,19 @@ const config = defineConfig({
     ":root": {
       // Visible modular grid cell: 8px module multiples, larger on wide screens.
       "--grid-cell": "32px",
-      "@media screen and (min-width: 48em)": { "--grid-cell": "40px" },
+      // Grid-snapped content frame (GridFrame). `--frame-cols` must match the
+      // hero wiring diagram layouts: narrow 10, medium 16 (md), wide 20 (xl).
+      "--frame-cols": "10",
+      "--frame-width": "calc(var(--grid-cell) * var(--frame-cols))",
+      // Fallback: frame flush left. With round() the frame is centred but
+      // offset by whole cells, so its content stays on the grid lines.
+      "--frame-offset": "0px",
+      "@supports (width: round(down, 1px, 1px))": {
+        "--frame-offset": "max(0px, round(down, (100% - var(--frame-width)) / 2, var(--grid-cell)))",
+      },
+      "@media screen and (min-width: 48em)": { "--grid-cell": "40px", "--frame-cols": "16" },
       "@media screen and (min-width: 62em)": { "--grid-cell": "60px" },
+      "@media screen and (min-width: 80em)": { "--frame-cols": "20" },
     },
     html: {
       colorScheme: "light",

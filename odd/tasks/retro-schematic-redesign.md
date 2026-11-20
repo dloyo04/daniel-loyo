@@ -59,11 +59,12 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 
 | Slice | Branch | Tasks | Commits |
 |-------|--------|-------|---------|
-| 01 | `feat/retro-schematic-redesign-01-foundation` | T1 | — |
+| 01 | `feat/retro-schematic-redesign-01-foundation` | T1 | `f0d7305` |
+| 02 | `feat/retro-schematic-redesign-02-hero` | T2 | — |
 
 ## Tasks
 
-- [ ] T1 — Foundation: palette and grid tokens, display and mono fonts, light paper ground (drop forced dark), panel/button primitives in the world's grammar. Commit docs (`PRODUCT.md`, `.impeccable/` committed files, this document) alongside.
+- [x] T1 — Foundation: palette and grid tokens, display and mono fonts, light paper ground (drop forced dark), panel/button primitives in the world's grammar. Commit docs (`PRODUCT.md`, `.impeccable/` committed files, this document) alongside.
 - [ ] T2 — Hero: name, red rule, SVG wiring diagram with stack nodes, CTA and CV at the terminal node, responsive.
 - [ ] T3 — Console: three.js / react-three-fiber beige compact CRT from primitives, amber terminal UI adapted from the Framer PipBoy component (boot, tabs, scanlines, typing), HTML screen, non-WebGL fallback.
 - [ ] T4 — Scroll sequence: pinned diagram + console, scroll-driven current (stroke-dashoffset) and node activation, console content per node (stack layers, roles, projects), click-to-jump, reduced motion, mobile layout, contact panel closing the circuit.
@@ -85,7 +86,15 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 
 | Task | Status | Commit | Checks | Review tier |
 |------|--------|--------|--------|-------------|
-| T1 | pending | — | — | — |
+| T1 | done | `f0d7305` | lint 0 errors (19 warnings, pre-existing/generated); `tsc --noEmit` pass (parent re-run pass); build compiles then fails on missing RESEND/Sanity env (environmental) | medium, review_due false (`under_budget`), pending in slice |
+
+## Known environmental failures
+
+- `npm run build` fails at page-data collection without `RESEND_API_KEY` and a Sanity `projectId` (clients created at module load). Not caused by this feature; no `.env` in the workspace.
+
+## Decisions
+
+- T1: Chakra UI v3 `theme.ts` is the only live styling system (Panda `styled-system/` unused, Tailwind has no CSS entry). Fonts: Michroma (display), Share Tech Mono (mono), Satoshi (body). Numbered section headers kept per contract over the craft-floor default.
 
 ## Open items
 
@@ -96,4 +105,4 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 
 ## Next step
 
-Get the chain strategy answer, then run T1.
+Run T2 (hero + SVG wiring diagram) on slice 02.

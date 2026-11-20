@@ -1,3 +1,5 @@
+"use client";
+
 import { Box, chakra, type HTMLChakraProps, type SystemStyleObject } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 
