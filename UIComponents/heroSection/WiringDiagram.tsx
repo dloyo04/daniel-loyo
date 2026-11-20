@@ -1,16 +1,19 @@
 "use client";
 
-import { Box, chakra } from "@chakra-ui/react";
-import type { ReactNode, SVGProps } from "react";
+import { Box, chakra, type SystemStyleObject } from "@chakra-ui/react";
+import type { MouseEvent, ReactNode, SVGProps } from "react";
 import {
   diagramDescription,
   diagramEdges,
   diagramLayouts,
   diagramNodes,
   edgePoints,
+  nodeSignal,
+  type DiagramEdgeId,
   type DiagramLayout,
   type DiagramLayoutId,
   type DiagramNode,
+  type DiagramNodeId,
   type DiagramSignal,
   type GridPoint,
   type LabelPlacement,
@@ -28,12 +31,63 @@ const signalColor: Record<DiagramSignal, string> = {
 
 const ink = tokenVar("colors", "ink");
 const ground = tokenVar("colors", "ground");
+const rule = tokenVar("colors", "rule");
+const muted = tokenVar("colors", "muted");
+
+/**
+ * Travel time of the current along one connector. The dash advances in
+ * discrete steps, so it reads as a signal switching through, not a glide.
+ */
+export const CURRENT_SLOT_MS = 160;
 
 /** Each layout owns one breakpoint band; the frame width (`--frame-cols` in theme.ts) matches its `cols`. */
 const layoutDisplay: Record<DiagramLayoutId, Record<string, string>> = {
   narrow: { base: "block", md: "none" },
   medium: { base: "none", md: "block", xl: "none" },
   wide: { base: "none", xl: "block" },
+  strip: { base: "block", lg: "none" },
+  stage: { base: "none", lg: "block" },
+};
+
+const variantLayouts: Record<WiringDiagramVariant, DiagramLayoutId[]> = {
+  hero: ["narrow", "medium", "wide"],
+  sequence: ["strip", "stage"],
+};
+
+/** Lit state of the circuit, driven by the scroll sequence. */
+export interface CircuitState {
+  /** Nodes shown at full color; the rest stay dim. */
+  lit: readonly DiagramNodeId[];
+  /** Connectors carrying current. */
+  energized: readonly DiagramEdgeId[];
+  /** Milliseconds before an edge or node (by id) switches on, so the current travels in order. */
+  delays?: Readonly<Partial<Record<string, number>>>;
+}
+
+/** Makes a node a real link to its step in the sequence. */
+export interface DiagramNodeLink {
+  href: string;
+  /** Accessible name of the link. */
+  label: string;
+}
+
+// Sequence styling. Off is instant; on, the dash steps along the connector
+// and nodes switch at their delay. Reduced motion drops every transition.
+const circuitCss: SystemStyleObject = {
+  "& .current": {
+    transitionProperty: "stroke-dashoffset",
+    transitionDuration: `${CURRENT_SLOT_MS}ms`,
+    transitionTimingFunction: "steps(6, end)",
+  },
+  "& .current[data-on='false']": { transition: "none" },
+  "& .node-fill": { transitionProperty: "fill, stroke", transitionDuration: "1ms", transitionTimingFunction: "steps(1, end)" },
+  "& .node-link": { cursor: "pointer", outline: "none" },
+  "& .node-ring": { opacity: 0, stroke: "ink" },
+  "& .node-link:hover .node-ring": { opacity: 1 },
+  "& .node-link:focus-visible .node-ring": { opacity: 1, stroke: "accent" },
+  "@media (prefers-reduced-motion: reduce)": {
+    "& .current, & .node-fill": { transition: "none !important" },
+  },
 };
 
 const toPath = (points: GridPoint[], unit: number) =>
@@ -47,54 +101,128 @@ const nodeRadius = (node: DiagramNode, unit: number) => {
   return unit * 0.26;
 };
 
-const NodeMark = ({ node, layout }: { node: DiagramNode; layout: DiagramLayout }) => {
+interface NodeMarkProps {
+  node: DiagramNode;
+  layout: DiagramLayout;
+  /** Present in the sequence: whether the node is lit and when it switches. */
+  lit?: boolean;
+  delay?: number;
+  link?: DiagramNodeLink;
+  onActivate?: (id: DiagramNodeId, event: MouseEvent<Element>) => void;
+}
+
+const NodeMark = ({ node, layout, lit, delay = 0, link, onActivate }: NodeMarkProps) => {
   const { at, label } = layout.nodes[node.id];
   const { unit } = layout;
   const cx = at.col * unit;
   const cy = at.row * unit;
   const r = nodeRadius(node, unit);
-
-  if (node.kind === "terminal") {
-    // A jack: paper ring with an ink core, where the circuit meets the actions.
-    return (
-      <g data-node={node.id} data-kind={node.kind}>
-        <circle cx={cx} cy={cy} r={r} strokeWidth={layout.stroke * 0.8} style={{ fill: ground, stroke: ink }} />
-        <circle cx={cx} cy={cy} r={unit * 0.09} style={{ fill: ink }} />
-      </g>
-    );
-  }
-
+  const inCircuit = lit !== undefined;
+  const switchStyle = inCircuit ? { transitionDelay: `${delay}ms` } : undefined;
   const isLayer = node.kind === "layer";
   const fontSize = isLayer ? layout.labelSize.layer : layout.labelSize.language;
+  const monoLabel = layout.monoLabels || !isLayer;
+
   const labelPositions: Record<LabelPlacement, SVGProps<SVGTextElement>> = {
     ne: { x: cx + unit * 0.4, y: cy - unit * 0.3 },
     e: { x: cx + r + unit * 0.22, y: cy, dominantBaseline: "central" },
     s: { x: cx, y: cy + r + unit * 0.12 + fontSize * 0.8, textAnchor: "middle" },
+    n: { x: cx, y: cy - r - unit * 0.22, textAnchor: "middle" },
   };
-  const labelProps = labelPositions[label ?? "e"];
 
+  // The hero's terminal carries no label (the actions sit there); the sequence names it.
+  const showLabel = node.kind !== "terminal" || inCircuit;
+  const labelText = showLabel && (
+    <text
+      {...labelPositions[label ?? "e"]}
+      className="node-fill"
+      style={{
+        fill: inCircuit && !lit ? muted : ink,
+        fontFamily: tokenVar("fonts", monoLabel ? "mono" : "heading"),
+        fontSize: `${fontSize}px`,
+        letterSpacing: monoLabel ? (layout.monoLabels ? "0.06em" : "0.18em") : "0.12em",
+        ...switchStyle,
+      }}
+    >
+      {node.label}
+    </text>
+  );
+
+  const signal = signalColor[nodeSignal(node.id)];
+  const mark =
+    node.kind === "terminal" ? (
+      // A jack: paper ring with a core, where the circuit meets the actions.
+      <g data-node={node.id} data-kind={node.kind} data-lit={inCircuit ? lit : undefined}>
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r}
+          strokeWidth={layout.stroke * 0.8}
+          className="node-fill"
+          style={{ fill: ground, stroke: inCircuit && !lit ? rule : ink, ...switchStyle }}
+        />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={unit * 0.09}
+          className="node-fill"
+          style={{ fill: inCircuit ? (lit ? signal : rule) : ink, ...switchStyle }}
+        />
+        {labelText}
+      </g>
+    ) : (
+      <g data-node={node.id} data-kind={node.kind} data-lit={inCircuit ? lit : undefined}>
+        {/* Theme values go through `style`: SVG presentation attributes do not resolve var(). */}
+        {/* In the sequence a dim node is an empty socket ruled in steel; lit, it fills with its signal. */}
+        <circle
+          cx={cx}
+          cy={cy}
+          r={inCircuit ? r - layout.stroke * 0.4 : r}
+          strokeWidth={inCircuit ? layout.stroke * 0.8 : undefined}
+          className="node-fill"
+          style={{
+            fill: inCircuit ? (lit ? signal : ground) : ink,
+            stroke: inCircuit ? (lit ? signal : rule) : undefined,
+            ...switchStyle,
+          }}
+        />
+        {labelText}
+      </g>
+    );
+
+  if (!link) return mark;
+
+  // A real link: works without JS (anchor to the step) and is enhanced by `onActivate`.
   return (
-    <g data-node={node.id} data-kind={node.kind}>
-      <circle cx={cx} cy={cy} r={r} style={{ fill: ink }} />
-      {/* Theme values go through `style`: SVG presentation attributes do not resolve var(). */}
-      <text
-        {...labelProps}
-        style={{
-          fill: ink,
-          fontFamily: tokenVar("fonts", isLayer ? "heading" : "mono"),
-          fontSize: `${fontSize}px`,
-          letterSpacing: isLayer ? "0.12em" : "0.18em",
-        }}
-      >
-        {node.label}
-      </text>
-    </g>
+    <a href={link.href} aria-label={link.label} className="node-link" onClick={(event) => onActivate?.(node.id, event)}>
+      <circle cx={cx} cy={cy} r={Math.max(r + unit * 0.2, unit * 0.5)} style={{ fill: "transparent" }} />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={r + unit * 0.14}
+        className="node-ring"
+        strokeWidth={Math.max(2, layout.stroke * 0.5)}
+        style={{ fill: "none" }}
+      />
+      {mark}
+    </a>
   );
 };
 
-const DiagramSvg = ({ layout }: { layout: DiagramLayout }) => {
+interface DiagramSvgProps {
+  layout: DiagramLayout;
+  title: string;
+  circuit?: CircuitState;
+  nodeLinks?: Partial<Record<DiagramNodeId, DiagramNodeLink>>;
+  onNodeActivate?: (id: DiagramNodeId, event: MouseEvent<Element>) => void;
+}
+
+const DiagramSvg = ({ layout, title, circuit, nodeLinks, onNodeActivate }: DiagramSvgProps) => {
   const { unit } = layout;
   const titleId = `wiring-diagram-${layout.id}-title`;
+  const lit = new Set(circuit?.lit);
+  const energized = new Set(circuit?.energized);
+  const delays = circuit?.delays ?? {};
 
   return (
     <chakra.svg
@@ -103,30 +231,72 @@ const DiagramSvg = ({ layout }: { layout: DiagramLayout }) => {
       height="auto"
       overflow="visible"
       display={layoutDisplay[layout.id]}
-      role="img"
+      // With node links inside, the diagram is a group of controls, not a flat image.
+      role={nodeLinks ? "group" : "img"}
       aria-labelledby={titleId}
       data-layout={layout.id}
+      css={circuit ? circuitCss : undefined}
     >
-      <title id={titleId}>{diagramDescription}</title>
+      <title id={titleId}>{title}</title>
       <g fill="none" strokeWidth={layout.stroke} strokeLinejoin="miter" strokeLinecap="square">
-        {diagramEdges.map((edge) => (
-          <path
-            key={edge.id}
-            d={toPath(edgePoints(layout, edge), unit)}
-            style={{ stroke: signalColor[edge.signal] }}
-            // Normalized length: a later scroll sequence animates the current
-            // with stroke-dasharray / stroke-dashoffset between 0 and 1.
-            pathLength={1}
-            data-edge={edge.id}
-            data-from={edge.from}
-            data-to={edge.to}
-            data-signal={edge.signal}
-          />
-        ))}
+        {diagramEdges.map((edge) => {
+          const d = toPath(edgePoints(layout, edge), unit);
+          const dataProps = {
+            "data-edge": edge.id,
+            "data-from": edge.from,
+            "data-to": edge.to,
+            "data-signal": edge.signal,
+          };
+
+          if (!circuit) {
+            return (
+              <path
+                key={edge.id}
+                d={d}
+                style={{ stroke: signalColor[edge.signal] }}
+                // Normalized length, so the sequence variant can animate the
+                // current with stroke-dasharray / stroke-dashoffset between 0 and 1.
+                pathLength={1}
+                {...dataProps}
+              />
+            );
+          }
+
+          const on = energized.has(edge.id);
+          return (
+            <g key={edge.id}>
+              {/* Dim rule: the wire without current. */}
+              <path d={d} style={{ stroke: rule }} />
+              {/* The current: one dash as long as the wire, pushed in from `from` towards `to`. */}
+              <path
+                d={d}
+                pathLength={1}
+                strokeDasharray="1 1"
+                strokeLinecap="butt"
+                className="current"
+                data-on={on}
+                style={{
+                  stroke: signalColor[edge.signal],
+                  strokeDashoffset: on ? 0 : 1,
+                  transitionDelay: `${on ? (delays[edge.id] ?? 0) : 0}ms`,
+                }}
+                {...dataProps}
+              />
+            </g>
+          );
+        })}
       </g>
       <g>
         {diagramNodes.map((node) => (
-          <NodeMark key={node.id} node={node} layout={layout} />
+          <NodeMark
+            key={node.id}
+            node={node}
+            layout={layout}
+            lit={circuit ? lit.has(node.id) : undefined}
+            delay={circuit && lit.has(node.id) ? (delays[node.id] ?? 0) : 0}
+            link={nodeLinks?.[node.id]}
+            onActivate={onNodeActivate}
+          />
         ))}
       </g>
     </chakra.svg>
@@ -139,13 +309,26 @@ const terminalSlotPosition = (layout: DiagramLayout) => {
   return {
     left: `calc(var(--grid-cell) * ${at.col + 0.5})`,
     top: `calc(var(--grid-cell) * ${at.row})`,
-    flexDirection: layout.actions.direction,
+    flexDirection: layout.actions?.direction ?? "row",
   };
 };
 
+export type WiringDiagramVariant = "hero" | "sequence";
+
 export interface WiringDiagramProps {
-  /** Content wired to the circuit's terminal node (the primary actions). */
+  /**
+   * `hero`: the full-width circuit in full color (narrow / medium / wide).
+   * `sequence`: the compact strip and the stage column, lit by `circuit`.
+   */
+  variant?: WiringDiagramVariant;
+  /** Content wired to the circuit's terminal node (the primary actions, hero only). */
   terminalSlot?: ReactNode;
+  /** Lit nodes and energized connectors (sequence). Without it every wire is drawn in full color. */
+  circuit?: CircuitState;
+  /** Nodes that link to a step of the sequence. */
+  nodeLinks?: Partial<Record<DiagramNodeId, DiagramNodeLink>>;
+  /** Called when a linked node is activated; may prevent the default anchor jump. */
+  onNodeActivate?: (id: DiagramNodeId, event: MouseEvent<Element>) => void;
 }
 
 /**
@@ -153,7 +336,14 @@ export interface WiringDiagramProps {
  * responsive layout (only the active one is displayed), so the circuit is
  * re-laid on the grid instead of being shrunk on narrow screens.
  */
-export const WiringDiagram = ({ terminalSlot }: WiringDiagramProps) => {
+export const WiringDiagram = ({
+  variant = "hero",
+  terminalSlot,
+  circuit,
+  nodeLinks,
+  onNodeActivate,
+}: WiringDiagramProps) => {
+  const layouts = variantLayouts[variant].map((id) => diagramLayouts[id]);
   const { narrow, medium, wide } = diagramLayouts;
   const slot = {
     narrow: terminalSlotPosition(narrow),
@@ -163,10 +353,17 @@ export const WiringDiagram = ({ terminalSlot }: WiringDiagramProps) => {
 
   return (
     <Box position="relative" width="full">
-      <DiagramSvg layout={narrow} />
-      <DiagramSvg layout={medium} />
-      <DiagramSvg layout={wide} />
-      {terminalSlot && (
+      {layouts.map((layout) => (
+        <DiagramSvg
+          key={layout.id}
+          layout={layout}
+          title={diagramDescription}
+          circuit={circuit}
+          nodeLinks={nodeLinks}
+          onNodeActivate={onNodeActivate}
+        />
+      ))}
+      {terminalSlot && variant === "hero" && (
         <Box
           position="absolute"
           display="flex"

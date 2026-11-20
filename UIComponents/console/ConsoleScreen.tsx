@@ -22,7 +22,7 @@ import {
   type RefObject,
 } from "react";
 import { useBootSequence, useTypewriter, type BootPhase } from "./console.hooks";
-import type { ConsoleContent, ConsoleEntry, ConsoleTabId } from "./console.types";
+import { tabForNode, type ConsoleContent, type ConsoleEntry, type ConsoleTabId } from "./console.types";
 import styles from "./RetroConsole.module.css";
 
 export const CONSOLE_TABS: { id: ConsoleTabId; label: string }[] = [
@@ -75,8 +75,10 @@ const selectEntries = (
   tab: ConsoleTabId,
   activeNodeId: string | null,
 ): PanelSelection => {
-  if (tab !== "stack") return { entries: content.tabs[tab], summary: false };
-  const node = activeNodeId ? content.nodes[activeNodeId] : undefined;
+  // The active node narrows its own tab to that one record (a stack layer, a
+  // role or a project); any other tab lists all of its records.
+  const node = activeNodeId && tabForNode(activeNodeId) === tab ? content.nodes[activeNodeId] : undefined;
+  if (tab !== "stack") return { entries: node && tab !== "contacto" ? [node] : content.tabs[tab], summary: false };
   if (node) return { entries: [node], summary: false };
   return {
     entries: content.stackIndex.map((id) => content.nodes[id]).filter(Boolean),

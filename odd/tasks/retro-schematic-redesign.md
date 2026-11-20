@@ -61,13 +61,14 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 |-------|--------|-------|---------|
 | 01 | `feat/retro-schematic-redesign-01-foundation` | T1 | `f0d7305` |
 | 02 | `feat/retro-schematic-redesign-02-hero` | T2 | `d6447ba` |
-| 03 | `feat/retro-schematic-redesign-03-console` | T3 | — |
+| 03 | `feat/retro-schematic-redesign-03-console` | T3 | `f07ade0` |
+| 04 | `feat/retro-schematic-redesign-04-sequence` | T4 | — |
 
 ## Tasks
 
 - [x] T1 — Foundation: palette and grid tokens, display and mono fonts, light paper ground (drop forced dark), panel/button primitives in the world's grammar. Commit docs (`PRODUCT.md`, `.impeccable/` committed files, this document) alongside.
 - [x] T2 — Hero: name, red rule, SVG wiring diagram with stack nodes, CTA and CV at the terminal node, responsive.
-- [ ] T3 — Console: three.js / react-three-fiber beige compact CRT from primitives, amber terminal UI adapted from the Framer PipBoy component (boot, tabs, scanlines, typing), HTML screen, non-WebGL fallback.
+- [x] T3 — Console: three.js / react-three-fiber beige compact CRT from primitives, amber terminal UI adapted from the Framer PipBoy component (boot, tabs, scanlines, typing), HTML screen, non-WebGL fallback.
 - [ ] T4 — Scroll sequence: pinned diagram + console, scroll-driven current (stroke-dashoffset) and node activation, console content per node (stack layers, roles, projects), click-to-jump, reduced motion, mobile layout, contact panel closing the circuit.
 - [ ] T5 — Bilingual ES/EN: locale switch, UI dictionaries, repository locale parameter with fallback to the available language.
 - [ ] T6 — Finish: first-viewport captures, detector, impeccable finish review, documenter writes DESIGN.md.
@@ -89,6 +90,7 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 |------|--------|--------|--------|-------------|
 | T1 | done | `f0d7305` | lint 0 errors (19 warnings, pre-existing/generated); `tsc --noEmit` pass (parent re-run pass); build compiles then fails on missing RESEND/Sanity env (environmental) | medium, review_due false (`under_budget`), pending in slice |
 | T2 | done | `d6447ba` | lint 0 errors; `tsc --noEmit` pass (parent re-run pass); build pass without env (mock fallback); screenshots 1440/1280/768/390, parent viewed 1440 | medium, review_due false (`under_budget`, 1956 lines base-diff reported) |
+| T3 | done | `f07ade0` | lint 0 errors; `tsc --noEmit` pass (parent re-run pass); build pass (three.js lazy chunk); WebGL verified headless (SwiftShader) at 1440/390, fallback and reduced motion checked; parent viewed final pair | medium, review_due false (`under_budget` reported at 4350 base-diff lines; flagged as suspicious to the owner) |
 
 ## Known environmental failures
 
@@ -100,11 +102,16 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 
 - T2: diagram is typed static data in `UIComponents/heroSection/wiringDiagram.data.ts` with `data-node`/`data-edge` hooks and `pathLength=1` paths for T4; three SVG layouts (narrow/medium/wide) switched by CSS. Owner's CV is the content source of truth (PRODUCT.md).
 
+- T3: drei `<Html transform>` replaced by a DOM screen mapped with a projected `matrix3d` (React 19 / fiber v9 issues). Deps: three 0.187, @react-three/fiber 9.8, @react-three/drei 10.7. `RetroConsole` API: content, activeNodeId, activeTab/defaultTab/onTabChange.
+
 ## Follow-ups (from T2)
 
 - Sections below the hero are not aligned to the grid frame yet (T4 restructures them).
 - The fixed footer covers the bottom of short screens (T4/T6).
 - Mock work logo `/images/tiendas-daka.png` is missing (mock content).
+- Pre-existing production hydration error (React #418), present without the console (T3).
+- With JS disabled the page shows nothing because of `app/loading.tsx` streaming (pre-existing).
+- Phone console text bottoms out at 11px (T3).
 - `PortfolioRepository` interface lives in the singleton file; consider moving it to `domain/`.
 
 ## Open items
@@ -116,4 +123,4 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 
 ## Next step
 
-Run T3 (3D CRT console + amber terminal) on slice 03; Intelix details pending from the owner.
+Run T4 (pinned scroll sequence) on slice 04; Intelix details pending from the owner.

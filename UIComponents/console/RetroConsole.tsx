@@ -5,7 +5,7 @@ import { Component, useCallback, useEffect, useId, useRef, useState, type ReactN
 import { ConsoleFallback } from "./ConsoleFallback";
 import { ConsoleScreen } from "./ConsoleScreen";
 import { usePrefersReducedMotion, useInViewOnce, useWebGLSupport } from "./console.hooks";
-import { CONSOLE_SCREEN_ASPECT, type ConsoleContent, type ConsoleTabId } from "./console.types";
+import { CONSOLE_SCREEN_ASPECT, tabForNode, type ConsoleContent, type ConsoleTabId } from "./console.types";
 import styles from "./RetroConsole.module.css";
 
 // three.js stays out of the first load: fetched on the client, near the viewport.
@@ -14,7 +14,8 @@ const ConsoleScene = dynamic(() => import("./ConsoleScene"), { ssr: false, loadi
 export interface RetroConsoleProps {
   content: ConsoleContent;
   /**
-   * Diagram node shown on the console (`mobile`, `api`, ... `terminal`).
+   * Node shown on the console: a diagram node (`mobile`, `api`, ... `terminal`),
+   * a role (`role:<id>`) or a project (`project:<id>`).
    * Each change switches to that node's tab, turns the console toward the
    * visitor and flickers the CRT on.
    */
@@ -28,10 +29,6 @@ export interface RetroConsoleProps {
   /** Accessible name of the console region. */
   label?: string;
 }
-
-/** The terminal node opens CONTACTO; every other node is shown on STACK. */
-export const tabForNode = (nodeId: string): ConsoleTabId =>
-  nodeId === "terminal" ? "contacto" : "stack";
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };

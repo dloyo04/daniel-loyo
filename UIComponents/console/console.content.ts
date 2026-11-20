@@ -1,6 +1,6 @@
 import type { Bio, Presentation, Project, SocialLink, WorkExperience } from "@/features";
 import type { DiagramNodeId } from "../heroSection/wiringDiagram.data";
-import type { ConsoleContent, ConsoleEntry, ConsoleLink } from "./console.types";
+import { projectNodeId, roleNodeId, type ConsoleContent, type ConsoleEntry, type ConsoleLink } from "./console.types";
 
 /**
  * Console copy for the stack layers of the wiring diagram. Every statement
@@ -123,6 +123,41 @@ export const buildConsoleContent = ({
     links: toContactLinks(socialLinks, cvHref),
   };
 
+  const log = workExperience.map(
+    (work): ConsoleEntry => ({
+      id: work.id,
+      title: `${work.title} · ${work.company}`,
+      meta: [work.period],
+      body: [work.description],
+      tags: tagNames(work.tags),
+      links: work.repositoryUrl
+        ? [{ label: "Repositorio", href: work.repositoryUrl, external: true }]
+        : undefined,
+    }),
+  );
+
+  const proyectos = projects.map(
+    (project): ConsoleEntry => ({
+      id: project.id,
+      title: project.title,
+      meta: [project.period],
+      body: [project.description],
+      tags: tagNames(project.tags),
+      links: [
+        { label: "Ver sitio", href: project.projectUrl },
+        { label: "Repositorio", href: project.repositoryUrl },
+      ]
+        .filter((link): link is { label: string; href: string } => Boolean(link.href))
+        .map((link): ConsoleLink => ({ ...link, external: true })),
+    }),
+  );
+
+  // Roles and projects are also addressable one by one, as the sequence's steps.
+  const recordNodes = Object.fromEntries([
+    ...log.map((entry) => [roleNodeId(entry.id), entry] as const),
+    ...proyectos.map((entry) => [projectNodeId(entry.id), entry] as const),
+  ]);
+
   return {
     tabs: {
       perfil: [
@@ -133,32 +168,11 @@ export const buildConsoleContent = ({
           body: bio.paragraphs,
         },
       ],
-      log: workExperience.map((work) => ({
-        id: work.id,
-        title: `${work.title} · ${work.company}`,
-        meta: [work.period],
-        body: [work.description],
-        tags: tagNames(work.tags),
-        links: work.repositoryUrl
-          ? [{ label: "Repositorio", href: work.repositoryUrl, external: true }]
-          : undefined,
-      })),
-      proyectos: projects.map((project) => ({
-        id: project.id,
-        title: project.title,
-        meta: [project.period],
-        body: [project.description],
-        tags: tagNames(project.tags),
-        links: [
-          { label: "Ver sitio", href: project.projectUrl },
-          { label: "Repositorio", href: project.repositoryUrl },
-        ]
-          .filter((link): link is { label: string; href: string } => Boolean(link.href))
-          .map((link): ConsoleLink => ({ ...link, external: true })),
-      })),
+      log,
+      proyectos,
       contacto: [contact],
     },
-    nodes: { ...stackNodes, terminal: contact },
+    nodes: { ...stackNodes, ...recordNodes, terminal: contact },
     stackIndex: STACK_INDEX,
   };
 };

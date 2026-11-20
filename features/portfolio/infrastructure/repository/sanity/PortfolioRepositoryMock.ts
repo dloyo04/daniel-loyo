@@ -34,7 +34,7 @@ export const mockProjects: Project[] = [
 export const mockWorkExperience: WorkExperience[] = [
   {
     id: 'work-1',
-    period: 'Octubre 2024 - Actualidad',
+    period: 'Octubre 2025 - Actualidad',
     title: 'Desarrollador Full Stack',
     company: 'Tiendas Daka',
     description: 'Desarrollador Full Stack responsable y encargado del proyecto de gestión y automatización de gastos e importación de mercancías marítimas internacionales. Responsable de la arquitectura y desarrollo integral (end-to-end) de una aplicación para la gestión de gastos nacionales y logística de importaciones. Desarrollo completo del Backend con NestJS incluyendo API REST, lógica de negocio, modelado de base de datos relacional con TypeORM, gestión de datos maestros y sistema de trazabilidad y auditoría de punta a punta. Construcción y mantenimiento de la interfaz de usuario (UI/UX) con Vue.js para la administración en una interfaz de dashboard. Integración con SAP para sincronización de facturas de anticipos y pagos, automatizando procesos internos y mejorando el control de la gestión naviera.',

@@ -33,7 +33,8 @@ export type DiagramEdgeId =
   | "api-go"
   | "api-python";
 
-export type DiagramLayoutId = "narrow" | "medium" | "wide";
+/** Hero layouts (`narrow`, `medium`, `wide`) and scroll sequence layouts (`strip`, `stage`). */
+export type DiagramLayoutId = "narrow" | "medium" | "wide" | "strip" | "stage";
 
 /** A point on the diagram grid, in cells from the diagram's top-left corner. */
 export interface GridPoint {
@@ -41,8 +42,8 @@ export interface GridPoint {
   row: number;
 }
 
-/** Where a node's label sits: above-right, right, or centered below. */
-export type LabelPlacement = "ne" | "e" | "s";
+/** Where a node's label sits: above-right, right, centered below, or centered above. */
+export type LabelPlacement = "ne" | "e" | "s" | "n";
 
 export interface DiagramNode {
   id: DiagramNodeId;
@@ -72,11 +73,13 @@ export interface DiagramLayout {
   /** Stroke width and type sizes, in SVG user units. */
   stroke: number;
   labelSize: { layer: number; language: number };
+  /** Sets every label in the mono face (compact layouts where the wide display face does not fit). */
+  monoLabels?: boolean;
   nodes: Record<DiagramNodeId, NodePlacement>;
   /** Bend points between `from` and `to`; every segment must be horizontal or vertical. */
   routes: Record<DiagramEdgeId, GridPoint[]>;
-  /** The terminal's action group: grows to the right of the terminal node. */
-  actions: { direction: "row" | "column" };
+  /** The terminal's action group: grows to the right of the terminal node (hero layouts only). */
+  actions?: { direction: "row" | "column" };
 }
 
 export const diagramNodes: DiagramNode[] = [
@@ -195,7 +198,76 @@ const wide: DiagramLayout = {
   actions: { direction: "row" },
 };
 
-export const diagramLayouts: Record<DiagramLayoutId, DiagramLayout> = { narrow, medium, wide };
+/**
+ * Scroll sequence, phones and tablets: the circuit as a compact horizontal
+ * strip under the console, 10 cells wide. Labels sit above the main current
+ * (the terminal's below, clear of its neighbour) and below the language
+ * sub-nodes, set in the mono face so they fit.
+ */
+const strip: DiagramLayout = {
+  id: "strip",
+  cols: 10,
+  rows: 5,
+  unit: 32,
+  stroke: 3,
+  labelSize: { layer: 12, language: 12 },
+  monoLabels: true,
+  nodes: {
+    mobile: { at: { col: 1, row: 2 }, label: "n" },
+    api: { at: { col: 3, row: 2 }, label: "n" },
+    data: { at: { col: 5, row: 2 }, label: "n" },
+    erp: { at: { col: 7, row: 2 }, label: "n" },
+    terminal: { at: { col: 9, row: 2 }, label: "s" },
+    kotlin: { at: { col: 0, row: 4 }, label: "s" },
+    go: { at: { col: 2, row: 4 }, label: "s" },
+    python: { at: { col: 4, row: 4 }, label: "s" },
+  },
+  routes: {
+    "mobile-api": [],
+    "api-data": [],
+    "data-erp": [],
+    "erp-terminal": [],
+    // Sub-nodes fork out under their layer (Kotlin left of Mobile, Go and
+    // Python either side of the API), so their labels never touch.
+    "mobile-kotlin": [{ col: 1, row: 3 }, { col: 0, row: 3 }],
+    "api-go": [{ col: 3, row: 3 }, { col: 2, row: 3 }],
+    "api-python": [{ col: 3, row: 3 }, { col: 4, row: 3 }],
+  },
+};
+
+/**
+ * Scroll sequence, desktop: the circuit re-laid as a 10 x 11 cell column
+ * beside the console, the main current running down the left edge.
+ */
+const stage: DiagramLayout = {
+  id: "stage",
+  cols: 10,
+  rows: 11,
+  unit: 60,
+  stroke: 5,
+  labelSize: { layer: 20, language: 16 },
+  nodes: {
+    mobile: { at: { col: 1, row: 1 }, label: "ne" },
+    kotlin: { at: { col: 5, row: 2 }, label: "e" },
+    api: { at: { col: 1, row: 4 }, label: "ne" },
+    go: { at: { col: 5, row: 6 }, label: "e" },
+    python: { at: { col: 8, row: 6 }, label: "e" },
+    data: { at: { col: 1, row: 8 }, label: "ne" },
+    erp: { at: { col: 6, row: 8 }, label: "ne" },
+    terminal: { at: { col: 6, row: 10 }, label: "e" },
+  },
+  routes: {
+    "mobile-api": [],
+    "api-data": [],
+    "data-erp": [],
+    "erp-terminal": [],
+    "mobile-kotlin": [{ col: 5, row: 1 }],
+    "api-go": [{ col: 5, row: 4 }],
+    "api-python": [{ col: 8, row: 4 }],
+  },
+};
+
+export const diagramLayouts: Record<DiagramLayoutId, DiagramLayout> = { narrow, medium, wide, strip, stage };
 
 /** Full point list of an edge in a layout: from node, bend points, to node. */
 export const edgePoints = (layout: DiagramLayout, edge: DiagramEdge): GridPoint[] => [
@@ -207,6 +279,26 @@ export const edgePoints = (layout: DiagramLayout, edge: DiagramEdge): GridPoint[
 /** Edges touching a node, e.g. to light its connectors when it activates. */
 export const edgesOf = (nodeId: DiagramNodeId): DiagramEdge[] =>
   diagramEdges.filter((edge) => edge.from === nodeId || edge.to === nodeId);
+
+/** Signal color a node lights up in: the color of the current that reaches it (hazard at the source). */
+export const nodeSignal = (nodeId: DiagramNodeId): DiagramSignal =>
+  diagramEdges.find((edge) => edge.to === nodeId)?.signal ?? "hazard";
+
+/** Hops from the source node (`mobile`) along the current; times the current's travel. */
+export const nodeDepth: Record<DiagramNodeId, number> = (() => {
+  const depth = { mobile: 0 } as Record<DiagramNodeId, number>;
+  const queue: DiagramNodeId[] = ["mobile"];
+  while (queue.length > 0) {
+    const current = queue.shift() as DiagramNodeId;
+    for (const edge of diagramEdges) {
+      if (edge.from === current && depth[edge.to] === undefined) {
+        depth[edge.to] = depth[current] + 1;
+        queue.push(edge.to);
+      }
+    }
+  }
+  return depth;
+})();
 
 // Guard the schematic grammar in development: connectors are orthogonal only.
 if (process.env.NODE_ENV !== "production") {

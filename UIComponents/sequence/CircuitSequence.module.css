@@ -1,0 +1,295 @@
+/*
+ * Pinned scroll sequence. Lengths come from the page grid (`--grid-cell`,
+ * `--frame-*` in theme.ts) and colors from the Chakra theme's CSS variables.
+ *
+ * The track stacks two layers in one grid cell: the sticky stage on top and
+ * the list of step markers underneath, which gives the track its scroll
+ * length (one `--step-length` per step, plus one stage height to scroll out).
+ */
+
+.section {
+  position: relative;
+}
+
+.track {
+  --stage-height: 100svh;
+  --step-length: 50svh;
+  position: relative;
+  display: grid;
+}
+
+@media screen and (min-width: 62em) {
+  .track {
+    --step-length: 55svh;
+  }
+}
+
+/* ---------- Stage ---------- */
+
+.stage {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-self: start;
+  height: var(--stage-height);
+}
+
+/* Phones and tablets: indicator bar, console on top, diagram strip below. */
+.frame {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "bar"
+    "console"
+    "diagram";
+  row-gap: 12px;
+  padding-block: 8px 16px;
+}
+
+.bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Step buttons: square, from tablets up (touch visitors scroll). */
+.indicator .stepButton {
+  display: none;
+  width: 44px;
+  padding-inline: 0;
+}
+
+.position {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--chakra-fonts-mono);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--chakra-colors-ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.positionNumber {
+  color: var(--chakra-colors-accent);
+}
+
+.positionTotal {
+  margin-inline-start: 0.5em;
+  color: var(--chakra-colors-muted);
+}
+
+.positionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-inline-start: 1em;
+}
+
+.console {
+  grid-area: console;
+  align-self: center;
+  justify-self: center;
+  /* As wide as the stage height allows once the bar and the strip are placed. */
+  width: min(100vw - 16px, calc((var(--stage-height) - 18rem) / 1.45));
+}
+
+.diagram {
+  grid-area: diagram;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.readout {
+  margin: 0;
+  font-family: var(--chakra-fonts-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chakra-colors-muted);
+}
+
+.readoutKey {
+  color: var(--chakra-colors-ink);
+}
+
+@media screen and (min-width: 48em) {
+  .indicator .stepButton {
+    display: inline-flex;
+  }
+
+  .console {
+    width: min(calc(var(--grid-cell) * 12), calc((var(--stage-height) - 19rem) / 1.12));
+  }
+
+  /* The 10-cell strip sits centred on the 16-cell frame, on the grid lines. */
+  .diagram {
+    width: calc(var(--grid-cell) * 10);
+    margin-inline-start: calc(var(--grid-cell) * 3);
+  }
+}
+
+/* Desktop: diagram column at left, console column at right. */
+@media screen and (min-width: 62em) {
+  .frame {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "bar bar"
+      "diagram console";
+    row-gap: 0;
+    padding-block: 8px 24px;
+  }
+
+  .bar {
+    min-height: var(--grid-cell);
+    padding-inline-start: var(--grid-cell);
+  }
+
+  .diagram {
+    align-self: center;
+    width: 100%;
+    margin-inline-start: 0;
+    gap: 12px;
+  }
+
+  .diagram svg {
+    max-height: calc(var(--stage-height) - var(--grid-cell) * 2.5);
+  }
+
+  .readout {
+    padding-inline-start: var(--grid-cell);
+  }
+
+  .console {
+    width: min(100%, calc((var(--stage-height) - var(--grid-cell) * 2) / 1.12));
+  }
+}
+
+/* ---------- Step markers ---------- */
+
+.steps {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0 0 calc(var(--stage-height) - var(--step-length));
+  list-style: none;
+  pointer-events: none;
+}
+
+.step {
+  height: var(--step-length);
+}
+
+/* Visually hidden while the stage runs; still real text for assistive technology and crawlers. */
+.article {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.articleTitle,
+.articleMeta,
+.articleBody,
+.articleTags {
+  margin: 0;
+}
+
+/* ---------- Without scripting: no stage, the steps as a plain list ---------- */
+
+@media (scripting: none) {
+  .track {
+    display: block;
+  }
+
+  .stage {
+    position: relative;
+    height: auto;
+    min-height: var(--stage-height);
+  }
+
+  .steps {
+    display: grid;
+    gap: 16px;
+    width: var(--frame-width);
+    max-width: 100%;
+    margin-inline-start: var(--frame-offset);
+    padding: var(--grid-cell) 0;
+    pointer-events: auto;
+  }
+
+  .step {
+    height: auto;
+  }
+
+  .article {
+    position: static;
+    display: grid;
+    gap: 8px;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    max-width: var(--frame-width);
+    margin-inline-start: var(--frame-offset);
+    padding: 20px;
+    border: 1px solid var(--chakra-colors-ink);
+    background: var(--chakra-colors-ground);
+  }
+
+  .steps .article {
+    margin-inline-start: 0;
+  }
+
+  .articleTitle {
+    font-family: var(--chakra-fonts-mono);
+    font-size: 0.875rem;
+    font-weight: normal;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .articleMeta,
+  .articleTags {
+    font-family: var(--chakra-fonts-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--chakra-colors-muted);
+  }
+
+  .articleBody {
+    max-width: 70ch;
+    line-height: 1.7;
+  }
+
+  .articleTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 0;
+    list-style: none;
+  }
+}
