@@ -7,7 +7,7 @@ const withBundleAnalyzer = nextBundleAnalyzer({
 
 const nextConfig: NextConfig = {
   experimental: {
-    optimizePackageImports: ["@chakra-ui/react"],
+    optimizePackageImports: ["@chakra-ui/react", "@react-three/drei"],
   },
 };
 

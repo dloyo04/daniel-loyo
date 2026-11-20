@@ -1,4 +1,5 @@
 export * from "./aboutSection"
+export * from "./console"
 export * from "./contactSection"
 export * from "./heroSection"
 export * from "./projects"

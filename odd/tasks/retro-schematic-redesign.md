@@ -60,12 +60,13 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 | Slice | Branch | Tasks | Commits |
 |-------|--------|-------|---------|
 | 01 | `feat/retro-schematic-redesign-01-foundation` | T1 | `f0d7305` |
-| 02 | `feat/retro-schematic-redesign-02-hero` | T2 | — |
+| 02 | `feat/retro-schematic-redesign-02-hero` | T2 | `d6447ba` |
+| 03 | `feat/retro-schematic-redesign-03-console` | T3 | — |
 
 ## Tasks
 
 - [x] T1 — Foundation: palette and grid tokens, display and mono fonts, light paper ground (drop forced dark), panel/button primitives in the world's grammar. Commit docs (`PRODUCT.md`, `.impeccable/` committed files, this document) alongside.
-- [ ] T2 — Hero: name, red rule, SVG wiring diagram with stack nodes, CTA and CV at the terminal node, responsive.
+- [x] T2 — Hero: name, red rule, SVG wiring diagram with stack nodes, CTA and CV at the terminal node, responsive.
 - [ ] T3 — Console: three.js / react-three-fiber beige compact CRT from primitives, amber terminal UI adapted from the Framer PipBoy component (boot, tabs, scanlines, typing), HTML screen, non-WebGL fallback.
 - [ ] T4 — Scroll sequence: pinned diagram + console, scroll-driven current (stroke-dashoffset) and node activation, console content per node (stack layers, roles, projects), click-to-jump, reduced motion, mobile layout, contact panel closing the circuit.
 - [ ] T5 — Bilingual ES/EN: locale switch, UI dictionaries, repository locale parameter with fallback to the available language.
@@ -87,14 +88,24 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 | Task | Status | Commit | Checks | Review tier |
 |------|--------|--------|--------|-------------|
 | T1 | done | `f0d7305` | lint 0 errors (19 warnings, pre-existing/generated); `tsc --noEmit` pass (parent re-run pass); build compiles then fails on missing RESEND/Sanity env (environmental) | medium, review_due false (`under_budget`), pending in slice |
+| T2 | done | `d6447ba` | lint 0 errors; `tsc --noEmit` pass (parent re-run pass); build pass without env (mock fallback); screenshots 1440/1280/768/390, parent viewed 1440 | medium, review_due false (`under_budget`, 1956 lines base-diff reported) |
 
 ## Known environmental failures
 
-- `npm run build` fails at page-data collection without `RESEND_API_KEY` and a Sanity `projectId` (clients created at module load). Not caused by this feature; no `.env` in the workspace.
+- Resolved in T2: `npm run build` used to fail without `RESEND_API_KEY` and a Sanity `projectId`; clients are now lazy and the repository falls back to mock content.
 
 ## Decisions
 
 - T1: Chakra UI v3 `theme.ts` is the only live styling system (Panda `styled-system/` unused, Tailwind has no CSS entry). Fonts: Michroma (display), Share Tech Mono (mono), Satoshi (body). Numbered section headers kept per contract over the craft-floor default.
+
+- T2: diagram is typed static data in `UIComponents/heroSection/wiringDiagram.data.ts` with `data-node`/`data-edge` hooks and `pathLength=1` paths for T4; three SVG layouts (narrow/medium/wide) switched by CSS. Owner's CV is the content source of truth (PRODUCT.md).
+
+## Follow-ups (from T2)
+
+- Sections below the hero are not aligned to the grid frame yet (T4 restructures them).
+- The fixed footer covers the bottom of short screens (T4/T6).
+- Mock work logo `/images/tiendas-daka.png` is missing (mock content).
+- `PortfolioRepository` interface lives in the singleton file; consider moving it to `domain/`.
 
 ## Open items
 
@@ -105,4 +116,4 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 
 ## Next step
 
-Run T2 (hero + SVG wiring diagram) on slice 02.
+Run T3 (3D CRT console + amber terminal) on slice 03; Intelix details pending from the owner.

@@ -72,7 +72,17 @@ const config = defineConfig({
           },
           phosphor: { value: "#FFB000" },
           phosphorDim: { value: "#A87400" },
+          // Body copy on the CRT screen: 7.9:1 on `screen` (phosphorDim is ~3.7:1,
+          // so it only draws rules and borders).
+          phosphorSoft: { value: "#D99A1A" },
           screen: { value: "#0E0C08" },
+          // Beige enamel of the console chassis, a shade warmer than the paper.
+          enamel: {
+            base: { value: "#E6DFCD" },
+            shade: { value: "#D6CDB6" },
+            deep: { value: "#BDB299" },
+          },
+          slot: { value: "#2B2720" },
         },
       },
       fonts: {
@@ -102,7 +112,14 @@ const config = defineConfig({
         crt: {
           phosphor: { value: "{colors.schematic.phosphor}" },
           phosphorDim: { value: "{colors.schematic.phosphorDim}" },
+          phosphorSoft: { value: "{colors.schematic.phosphorSoft}" },
           screen: { value: "{colors.schematic.screen}" },
+        },
+        console: {
+          enamel: { value: "{colors.schematic.enamel.base}" },
+          shade: { value: "{colors.schematic.enamel.shade}" },
+          deep: { value: "{colors.schematic.enamel.deep}" },
+          slot: { value: "{colors.schematic.slot}" },
         },
 
         // Legacy aliases still used by section components
