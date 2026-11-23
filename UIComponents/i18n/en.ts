@@ -31,8 +31,9 @@ export const en: Dictionary = {
   },
   diagram: {
     description:
-      "Full stack schematic: Mobile, with Kotlin, connects to API · AWS, with Go and Python; the API connects to Data, Data to ERP · SAP, and the circuit ends at contact.",
+      "Full stack schematic: Web · Front and Mobile, with Kotlin, feed API · AWS, with Go and Python; the API connects to Data, Data to ERP · SAP, and the circuit ends at contact.",
     nodes: {
+      web: "WEB · FRONT",
       mobile: "MOBILE",
       api: "API · AWS",
       data: "DATA",
@@ -70,6 +71,9 @@ export const en: Dictionary = {
     ],
     skipBoot: "Skip boot",
     empty: "No records.",
+    more: "More",
+    restart: "Start",
+    pageLabel: "Page {current} of {total}",
     repository: "Repository",
     visitSite: "Visit site",
     contact: {
@@ -78,9 +82,14 @@ export const en: Dictionary = {
       body: ["Write to me about an interview or a project."],
     },
     stack: {
+      web: {
+        title: "Web · Front",
+        meta: ["MOD-01 · Interface layer", "Ref: Tiendas Daka · Mercadito"],
+        body: ["Admin dashboards with Vue.js.", "Sites with Next.js and React."],
+      },
       mobile: {
         title: "Mobile",
-        meta: ["MOD-01 · Client layer", "Ref: RaffleApp"],
+        meta: ["MOD-02 · Client layer", "Ref: RaffleApp"],
         body: [
           "iPhone (iOS) apps and cross-platform apps with Kotlin.",
           "Flutter mobile app connected to the RaffleApp API.",
@@ -88,7 +97,7 @@ export const en: Dictionary = {
       },
       api: {
         title: "API · AWS",
-        meta: ["MOD-02 · Services layer"],
+        meta: ["MOD-03 · Services layer"],
         body: [
           "AWS microservices in JavaScript/TypeScript, Go and Python, and their AWS deployments.",
           "REST APIs with NestJS: sole owner of the API and the business logic at Tiendas Daka.",
@@ -96,7 +105,7 @@ export const en: Dictionary = {
       },
       data: {
         title: "Data",
-        meta: ["MOD-03 · Data layer", "Ref: Tiendas Daka · RaffleApp"],
+        meta: ["MOD-04 · Data layer", "Ref: Tiendas Daka · RaffleApp"],
         body: [
           "Relational database administration, stored procedures and database deployments.",
           "Modeling with TypeORM and Prisma on PostgreSQL.",
@@ -104,7 +113,7 @@ export const en: Dictionary = {
       },
       erp: {
         title: "ERP · SAP",
-        meta: ["MOD-04 · Enterprise layer", "Ref: Tiendas Daka"],
+        meta: ["MOD-05 · Enterprise layer", "Ref: Tiendas Daka"],
         body: ["Development on the Softland and SAP ERPs.", "Invoice and payment synchronization with SAP."],
       },
       kotlin: {

@@ -1,13 +1,14 @@
 import type { Bio, Presentation, Project, SocialLink, WorkExperience } from "@/features";
 import type { DiagramNodeId } from "../heroSection/wiringDiagram.data";
 import type { CommonStrings, ConsoleStrings, StackNodeId } from "../i18n";
-import { projectNodeId, roleNodeId, type ConsoleContent, type ConsoleEntry, type ConsoleLink } from "./console.types";
+import { PROFILE_NODE_ID, projectNodeId, roleNodeId, type ConsoleContent, type ConsoleEntry, type ConsoleLink } from "./console.types";
 
 /**
  * Technologies of each stack node: proper nouns, shared by every language.
  * The node's title, readouts and copy come from the UI dictionary.
  */
 const STACK_TAGS: Record<StackNodeId, string[]> = {
+  web: ["Vue.js", "Next.js", "React", "TypeScript"],
   mobile: ["iOS", "Kotlin", "Flutter", "Dart"],
   api: ["AWS", "NestJS", "TypeScript", "Go", "Python"],
   data: ["SQL", "PostgreSQL", "TypeORM", "Prisma"],
@@ -24,7 +25,7 @@ const toStackNodes = (copy: ConsoleStrings["stack"]): Record<StackNodeId, Consol
   ) as Record<StackNodeId, ConsoleEntry>;
 };
 
-const STACK_INDEX: DiagramNodeId[] = ["mobile", "api", "data", "erp"];
+const STACK_INDEX: DiagramNodeId[] = ["web", "mobile", "api", "data", "erp"];
 
 export interface ConsoleSourceData {
   presentation: Presentation;
@@ -82,6 +83,7 @@ export const buildConsoleContent = ({
       title: `${work.title} · ${work.company}`,
       meta: [work.period],
       body: [work.description],
+      screen: work.summary ? [work.summary] : undefined,
       tags: tagNames(work.tags),
       links: work.repositoryUrl
         ? [{ label: strings.repository, href: work.repositoryUrl, external: true }]
@@ -95,6 +97,7 @@ export const buildConsoleContent = ({
       title: project.title,
       meta: [project.period],
       body: [project.description],
+      screen: project.summary ? [project.summary] : undefined,
       tags: tagNames(project.tags),
       links: [
         { label: strings.visitSite, href: project.projectUrl },
@@ -111,21 +114,21 @@ export const buildConsoleContent = ({
     ...proyectos.map((entry) => [projectNodeId(entry.id), entry] as const),
   ]);
 
+  const profile: ConsoleEntry = {
+    id: PROFILE_NODE_ID,
+    title: presentation.title,
+    meta: [presentation.subtitle],
+    body: bio.paragraphs,
+  };
+
   return {
     tabs: {
-      perfil: [
-        {
-          id: "perfil",
-          title: presentation.title,
-          meta: [presentation.subtitle],
-          body: bio.paragraphs,
-        },
-      ],
+      perfil: [profile],
       log,
       proyectos,
       contacto: [contact],
     },
-    nodes: { ...toStackNodes(strings.stack), ...recordNodes, terminal: contact },
+    nodes: { ...toStackNodes(strings.stack), ...recordNodes, [PROFILE_NODE_ID]: profile, terminal: contact },
     stackIndex: STACK_INDEX,
   };
 };

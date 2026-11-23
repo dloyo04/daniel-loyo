@@ -1,5 +1,5 @@
-import type { Project, Tag, WorkExperience } from "@/features";
-import { projectNodeId, roleNodeId } from "../console/console.types";
+import type { LayerId, Project, Tag, WorkExperience } from "@/features";
+import { PROFILE_NODE_ID, projectNodeId, roleNodeId } from "../console/console.types";
 import {
   diagramEdges,
   diagramNodes,
@@ -15,15 +15,15 @@ import type { DiagramStrings } from "../i18n";
  * node it shows and the part of the circuit it lights.
  */
 
-export type SequenceStepKind = "layer" | "role" | "project" | "terminal";
+export type SequenceStepKind = "profile" | "layer" | "role" | "project" | "terminal";
 
 export interface SequenceStep {
   /** Anchor id of the step's article (`paso-<slug>`), also the no-JS jump target. */
   anchor: string;
-  /** Console node shown at this step: a stack layer, `role:<id>`, `project:<id>` or `terminal`. */
+  /** Console node shown at this step: the profile, a stack layer, `role:<id>`, `project:<id>` or `terminal`. */
   nodeId: string;
   kind: SequenceStepKind;
-  /** Short name for the step indicator (layer label, company or project title). */
+  /** Short name for the step indicator (profile, layer label, company or project title). */
   label: string;
   /** Diagram nodes lit at full color. */
   lit: DiagramNodeId[];
@@ -32,7 +32,7 @@ export interface SequenceStep {
 }
 
 /** Stack layers in the order the current visits them. */
-const LAYER_ORDER = ["mobile", "api", "data", "erp"] as const satisfies DiagramNodeId[];
+const LAYER_ORDER = ["web", "mobile", "api", "data", "erp"] as const satisfies readonly LayerId[];
 
 /** Language sub-nodes light with their parent layer. */
 const SUB_NODES: Partial<Record<DiagramNodeId, DiagramNodeId[]>> = {
@@ -40,48 +40,29 @@ const SUB_NODES: Partial<Record<DiagramNodeId, DiagramNodeId[]>> = {
   api: ["go", "python"],
 };
 
-/** The main current, source to terminal. */
-const MAIN_PATH: DiagramEdgeId[] = ["mobile-api", "api-data", "data-erp", "erp-terminal"];
+/** The main current, sources to terminal. */
+const MAIN_PATH: DiagramEdgeId[] = ["web-api", "mobile-api", "api-data", "data-erp", "erp-terminal"];
 
 /**
- * Explicit tag -> layer mapping for roles and projects (keys are lowercase).
- * Only tags that unambiguously belong to one layer are listed; anything else
- * (frontend frameworks, TypeScript, Docker, ...) lights nothing rather than
- * being guessed into a claim.
+ * A role or project lights a language sub-node only when its own tags name
+ * that language and its declared layers include the sub-node's parent.
  */
-const TAG_LAYERS: Record<string, DiagramNodeId[]> = {
-  ios: ["mobile"],
-  swift: ["mobile"],
-  android: ["mobile"],
-  flutter: ["mobile"],
-  dart: ["mobile"],
-  "react native": ["mobile"],
-  kotlin: ["mobile", "kotlin"],
-  aws: ["api"],
-  nestjs: ["api"],
-  "node.js": ["api"],
-  express: ["api"],
-  "rest api": ["api"],
-  go: ["api", "go"],
-  golang: ["api", "go"],
-  python: ["api", "python"],
-  sql: ["data"],
-  postgresql: ["data"],
-  mysql: ["data"],
-  typeorm: ["data"],
-  prisma: ["data"],
-  sap: ["erp"],
-  "sap integration": ["erp"],
-  softland: ["erp"],
+const LANGUAGE_TAGS: Record<string, DiagramNodeId> = {
+  kotlin: "kotlin",
+  go: "go",
+  golang: "go",
+  python: "python",
 };
 
 const nodeOrder = (id: DiagramNodeId) => diagramNodes.findIndex((node) => node.id === id);
 
-/** Diagram nodes a role or project touched, from its tags; unmapped tags are ignored. */
-export const layersForTags = (tags: Tag[]): DiagramNodeId[] => {
-  const lit = new Set<DiagramNodeId>();
+/** Diagram nodes a role or project touched: its declared layers plus the languages its tags name. */
+export const recordNodes = (layers: readonly LayerId[] = [], tags: readonly Tag[] = []): DiagramNodeId[] => {
+  const lit = new Set<DiagramNodeId>(layers);
   for (const tag of tags) {
-    for (const id of TAG_LAYERS[tag.name.trim().toLowerCase()] ?? []) lit.add(id);
+    const language = LANGUAGE_TAGS[tag.name.trim().toLowerCase()];
+    const parent = (Object.keys(SUB_NODES) as DiagramNodeId[]).find((id) => SUB_NODES[id]?.includes(language));
+    if (language && parent && lit.has(parent)) lit.add(language);
   }
   return [...lit].sort((a, b) => nodeOrder(a) - nodeOrder(b));
 };
@@ -97,14 +78,32 @@ export interface SequenceSourceData {
   projects: Project[];
   /** Diagram node labels in the page language, for the layer and terminal steps. */
   nodeLabels: DiagramStrings["nodes"];
+  /** Label of the profile step in the page language. */
+  profileLabel: string;
 }
 
 /**
- * Steps in order: the stack layers (mobile, api, data, erp), then one step
- * per role and per project, then the terminal where the circuit closes.
+ * Steps in order: the profile (step 00), the stack layers (web, mobile, api,
+ * data, erp), one step per role and per project, then the terminal where the
+ * circuit closes.
  */
-export const buildSequenceSteps = ({ workExperience, projects, nodeLabels }: SequenceSourceData): SequenceStep[] => {
-  const layers = LAYER_ORDER.map((id, index): SequenceStep => {
+export const buildSequenceSteps = ({
+  workExperience,
+  projects,
+  nodeLabels,
+  profileLabel,
+}: SequenceSourceData): SequenceStep[] => {
+  // The circuit is still dark: the visitor reads who Daniel is first.
+  const profile: SequenceStep = {
+    anchor: toAnchor(PROFILE_NODE_ID),
+    nodeId: PROFILE_NODE_ID,
+    kind: "profile",
+    label: profileLabel,
+    lit: [],
+    energized: [],
+  };
+
+  const layers = LAYER_ORDER.map((id): SequenceStep => {
     const subs = SUB_NODES[id] ?? [];
     return {
       anchor: toAnchor(id),
@@ -114,20 +113,23 @@ export const buildSequenceSteps = ({ workExperience, projects, nodeLabels }: Seq
       lit: [id, ...subs],
       // The current has travelled the main path up to this layer and feeds its languages.
       energized: [
-        ...MAIN_PATH.slice(0, index),
+        ...MAIN_PATH.filter((edgeId) => {
+          const edge = diagramEdges.find((item) => item.id === edgeId);
+          return edge !== undefined && nodeDepth[edge.to] <= nodeDepth[id];
+        }),
         ...diagramEdges.filter((edge) => edge.from === id && subs.includes(edge.to)).map((edge) => edge.id),
       ],
     };
   });
 
   const roles = workExperience.map((work): SequenceStep => {
-    const lit = layersForTags(work.tags);
+    const lit = recordNodes(work.layers, work.tags);
     const nodeId = roleNodeId(work.id);
     return { anchor: toAnchor(nodeId), nodeId, kind: "role", label: work.company, lit, energized: edgesWithin(lit) };
   });
 
   const records = projects.map((project): SequenceStep => {
-    const lit = layersForTags(project.tags);
+    const lit = recordNodes(project.layers, project.tags);
     const nodeId = projectNodeId(project.id);
     return { anchor: toAnchor(nodeId), nodeId, kind: "project", label: project.title, lit, energized: edgesWithin(lit) };
   });
@@ -142,7 +144,7 @@ export const buildSequenceSteps = ({ workExperience, projects, nodeLabels }: Seq
     energized: diagramEdges.map((edge) => edge.id),
   };
 
-  return [...layers, ...roles, ...records, terminal];
+  return [profile, ...layers, ...roles, ...records, terminal];
 };
 
 /**
@@ -187,6 +189,20 @@ export const switchDelays = (
     if (feed) delays[node] = (nodeDepth[feed.from] - base + 1) * slotMs;
   }
   return delays;
+};
+
+/**
+ * Time (ms) until the current of a step change has arrived: the last fresh
+ * connector has filled and the last node it feeds has lit. The console waits
+ * this long before it turns, powers on and types.
+ */
+export const arrivalTime = (delays: Partial<Record<string, number>>, slotMs: number): number => {
+  const edgeIds = new Set<string>(diagramEdges.map((edge) => edge.id));
+  let arrival = 0;
+  for (const [id, delay = 0] of Object.entries(delays)) {
+    arrival = Math.max(arrival, edgeIds.has(id) ? delay + slotMs : delay);
+  }
+  return arrival;
 };
 
 /** Labels of the lit stack layers, for the stage readout. */

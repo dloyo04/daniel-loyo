@@ -33,7 +33,7 @@ export const SectionHeader = ({ number, label, as = "h2", ...rest }: SectionHead
       color="ink"
       {...rest}
     >
-      {number !== undefined && <chakra.span color="accent">{formatNumber(number)}</chakra.span>}
+      {number !== undefined && <chakra.span color="accentText">{formatNumber(number)}</chakra.span>}
       <chakra.span>{label}</chakra.span>
     </Heading>
   );

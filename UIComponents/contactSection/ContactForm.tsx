@@ -50,7 +50,7 @@ const errorStyles: SystemStyleObject = {
   fontFamily: 'mono',
   fontSize: '0.8125rem',
   letterSpacing: '0.06em',
-  color: 'accent',
+  color: 'accentText',
 };
 
 function SubmitButton({ label }: { label: string }) {

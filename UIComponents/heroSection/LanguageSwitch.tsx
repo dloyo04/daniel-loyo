@@ -54,7 +54,7 @@ export const LanguageSwitch = ({ locale, label }: LanguageSwitchProps) => {
               color="ink"
               textDecoration="none"
               _focusVisible={{ outline: "2px solid", outlineColor: "accent", outlineOffset: "1px" }}
-              css={{ "&:hover > span[data-chip]": active ? undefined : { color: "var(--chakra-colors-accent)" } }}
+              css={{ "&:hover > span[data-chip]": active ? undefined : { color: "var(--chakra-colors-accent-text)" } }}
             >
               <chakra.span
                 data-chip=""

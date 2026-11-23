@@ -65,7 +65,9 @@ export const HeroSection = ({
             letterSpacing={{ base: "0.14em", md: "0.2em" }}
             lineHeight="1.3"
             textTransform="uppercase"
-            color="accent"
+            // Hazard red holds 3:1 only as large text: below 24px (phones,
+            // tablets) the subtitle uses the darker hazard text token.
+            color={{ base: "accentText", lg: "accent" }}
           >
             {presentation.subtitle}
           </Text>

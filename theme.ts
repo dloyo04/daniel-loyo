@@ -4,9 +4,11 @@ import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
  * Retro schematic visual system (light paper ground only).
  *
  * Raw values live under `colors.schematic.*`; components consume the semantic
- * tokens below. Contrast on paper (#F2EFE8): ink 17.4:1, hazard 5.0:1,
- * steel.700 5.4:1, cobalt 5.9:1. Signal amber is ~1.9:1, so it never carries
- * text on paper: it is a node/state signal only.
+ * tokens below. Contrast on paper (#F2EFE8), then on a grid line (#DAD8D3):
+ * ink 16.4:1 / 13.3:1; hazard 4.0:1 / 3.2:1, so it only draws marks, rules
+ * and text of 24px or more; hazardText 6.0:1 / 4.8:1 for smaller red text;
+ * steel.800 (muted) 6.8:1 / 5.5:1. Signal amber is ~1.9:1, so it never
+ * carries text on paper: it is a node/state signal only.
  */
 const config = defineConfig({
   globalCss: {
@@ -63,12 +65,16 @@ const config = defineConfig({
           paper: { value: "#F2EFE8" },
           ink: { value: "#111111" },
           hazard: { value: "#E3242B" },
+          // Darker hazard for red text under 24px (numerals, counters, hovers).
+          hazardText: { value: "#B3191F" },
           amber: { value: "#F5A800" },
           cobalt: { value: "#1F4FD8" },
           steel: {
             300: { value: "#C9CBCC" },
             500: { value: "#8C9196" },
             700: { value: "#5E6266" },
+            // Muted text: holds 4.5:1 even where it crosses a grid line.
+            800: { value: "#4F5357" },
           },
           phosphor: { value: "#FFB000" },
           phosphorDim: { value: "#A87400" },
@@ -102,13 +108,14 @@ const config = defineConfig({
         ground: { value: "{colors.schematic.paper}" },
         ink: { value: "{colors.schematic.ink}" },
         accent: { value: "{colors.schematic.hazard}" },
+        accentText: { value: "{colors.schematic.hazardText}" },
         signal: {
           amber: { value: "{colors.schematic.amber}" },
           cobalt: { value: "{colors.schematic.cobalt}" },
         },
         rule: { value: "{colors.schematic.steel.500}" },
         grid: { value: "rgba(94, 98, 102, 0.16)" },
-        muted: { value: "{colors.schematic.steel.700}" },
+        muted: { value: "{colors.schematic.steel.800}" },
         crt: {
           phosphor: { value: "{colors.schematic.phosphor}" },
           phosphorDim: { value: "{colors.schematic.phosphorDim}" },

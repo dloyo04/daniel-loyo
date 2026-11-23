@@ -2,6 +2,7 @@ import { getSanityClient } from "@/lib/sanity.client";
 import { groq, SanityDocument } from "next-sanity";
 import { Bio, Presentation, Project, SocialLink, WorkExperience } from "@/features";
 import type { Locale } from "../../../domain/locale";
+import { resolveLayers } from "./layersFromTags";
 
 
 const projectsQuery = groq`*[_type == "project"] | order(startDate desc){
@@ -24,10 +25,14 @@ interface SanityProject extends SanityDocument {
   title: string;
   period: string;
   description: string;
+  /** Optional screen-length summary; absent in the current studio schema. */
+  summary?: string;
   projectUrl?: string;
   repositoryUrl?: string;
   imageUrl?: string;
   tags?: string[];
+  /** Optional explicit stack layers; absent in the current studio schema. */
+  layers?: string[];
 }
 
 interface SanityWorkExperience extends SanityDocument {
@@ -35,8 +40,12 @@ interface SanityWorkExperience extends SanityDocument {
   company: string;
   period: string;
   description: string;
+  /** Optional screen-length summary; absent in the current studio schema. */
+  summary?: string;
   imageUrl?: string;
   tags?: string[];
+  /** Optional explicit stack layers; absent in the current studio schema. */
+  layers?: string[];
 }
 
 const toDomainProject = (sanityProject: SanityProject): Project => {
@@ -45,10 +54,12 @@ const toDomainProject = (sanityProject: SanityProject): Project => {
     title: sanityProject.title,
     period: sanityProject.period,
     description: sanityProject.description,
+    summary: sanityProject.summary || undefined,
     projectUrl: sanityProject.projectUrl,
     repositoryUrl: sanityProject.repositoryUrl,
     imageUrl: sanityProject.imageUrl,
     tags: sanityProject.tags?.map((tag: string) => ({ name: tag })) || [],
+    layers: resolveLayers(sanityProject.layers, sanityProject.tags ?? []),
   };
 };
 
@@ -59,8 +70,10 @@ const toDomainWorkExperience = (sanityWork: SanityWorkExperience): WorkExperienc
     company: sanityWork.company,
     period: sanityWork.period,
     description: sanityWork.description,
+    summary: sanityWork.summary || undefined,
     imageUrl: sanityWork.imageUrl,
     tags: sanityWork.tags?.map((tag: string) => ({ name: tag })) || [],
+    layers: resolveLayers(sanityWork.layers, sanityWork.tags ?? []),
   };
 };
 

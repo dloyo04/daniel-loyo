@@ -53,8 +53,9 @@ export const es = {
   },
   diagram: {
     description:
-      "Esquema del stack completo: Móvil, con Kotlin, conecta con API · AWS, con Go y Python; la API conecta con Datos, Datos con ERP · SAP, y el circuito termina en contacto.",
+      "Esquema del stack completo: Web · Front y Móvil, con Kotlin, alimentan la API · AWS, con Go y Python; la API conecta con Datos, Datos con ERP · SAP, y el circuito termina en contacto.",
     nodes: {
+      web: "WEB · FRONT",
       mobile: "MÓVIL",
       api: "API · AWS",
       data: "DATOS",
@@ -67,6 +68,7 @@ export const es = {
   },
   sequence: {
     title: "Circuito",
+    /** Label of step 00, the profile. */
     intro: "Perfil",
     previous: "Paso anterior",
     next: "Paso siguiente",
@@ -93,6 +95,10 @@ export const es = {
     ],
     skipBoot: "Saltar arranque",
     empty: "Sin registros.",
+    /** Pager of a record longer than the screen. */
+    more: "Más",
+    restart: "Inicio",
+    pageLabel: "Página {current} de {total}",
     repository: "Repositorio",
     visitSite: "Ver sitio",
     contact: {
@@ -101,9 +107,14 @@ export const es = {
       body: ["Escríbeme para una entrevista o un proyecto."],
     },
     stack: {
+      web: {
+        title: "Web · Front",
+        meta: ["MOD-01 · Capa de interfaz", "Ref: Tiendas Daka · Mercadito"],
+        body: ["Dashboards de administración con Vue.js.", "Sitios con Next.js y React."],
+      },
       mobile: {
         title: "Móvil",
-        meta: ["MOD-01 · Capa cliente", "Ref: RaffleApp"],
+        meta: ["MOD-02 · Capa cliente", "Ref: RaffleApp"],
         body: [
           "Apps para iPhone (iOS) y apps multiplataforma con Kotlin.",
           "App móvil en Flutter conectada a la API de RaffleApp.",
@@ -111,7 +122,7 @@ export const es = {
       },
       api: {
         title: "API · AWS",
-        meta: ["MOD-02 · Capa de servicios"],
+        meta: ["MOD-03 · Capa de servicios"],
         body: [
           "Microservicios en AWS con JavaScript/TypeScript, Go y Python, y sus despliegues en AWS.",
           "APIs REST con NestJS: dueño único de la API y la lógica de negocio en Tiendas Daka.",
@@ -119,7 +130,7 @@ export const es = {
       },
       data: {
         title: "Datos",
-        meta: ["MOD-03 · Capa de datos", "Ref: Tiendas Daka · RaffleApp"],
+        meta: ["MOD-04 · Capa de datos", "Ref: Tiendas Daka · RaffleApp"],
         body: [
           "Administración de bases de datos relacionales, procedimientos almacenados y despliegues de bases de datos.",
           "Modelado con TypeORM y Prisma sobre PostgreSQL.",
@@ -127,7 +138,7 @@ export const es = {
       },
       erp: {
         title: "ERP · SAP",
-        meta: ["MOD-04 · Capa empresarial", "Ref: Tiendas Daka"],
+        meta: ["MOD-05 · Capa empresarial", "Ref: Tiendas Daka"],
         body: ["Desarrollo sobre los ERP Softland y SAP.", "Sincronización de facturas y pagos con SAP."],
       },
       kotlin: {

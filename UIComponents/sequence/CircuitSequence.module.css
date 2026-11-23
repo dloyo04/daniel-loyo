@@ -14,6 +14,8 @@
 .track {
   --stage-height: 100svh;
   --step-length: 50svh;
+  /* Height of the phone and tablet circuit inset (the phone hero's drawing, scaled). */
+  --strip-height: min(16rem, 30svh);
   position: relative;
   display: grid;
 }
@@ -35,7 +37,7 @@
   height: var(--stage-height);
 }
 
-/* Phones and tablets: indicator bar, console on top, diagram strip below. */
+/* Phones and tablets: indicator bar, console on top, circuit inset and readout below. */
 .frame {
   height: 100%;
   display: grid;
@@ -88,8 +90,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Small red numerals use the darker hazard text token (4.5:1 on paper and grid lines). */
 .positionNumber {
-  color: var(--chakra-colors-accent);
+  color: var(--chakra-colors-accent-text);
 }
 
 .positionTotal {
@@ -107,18 +110,34 @@
   grid-area: console;
   align-self: center;
   justify-self: center;
-  /* As wide as the stage height allows once the bar and the strip are placed. */
-  width: min(100vw - 16px, calc((var(--stage-height) - 18rem) / 1.45));
+  /* As wide as the stage height allows once the bar, the gaps and the inset are placed. */
+  width: min(100vw - 16px, calc((var(--stage-height) - 5.75rem - var(--strip-height)) / 1.45));
 }
 
+/* The inset at left, the readout listed beside it, both on the bottom line. */
 .diagram {
   grid-area: diagram;
   display: grid;
-  gap: 4px;
+  grid-template-columns: auto minmax(0, max-content);
+  justify-content: center;
+  align-items: end;
+  column-gap: 20px;
   min-width: 0;
 }
 
+.diagram > :first-child {
+  width: auto;
+}
+
+.diagram svg[data-layout="strip"] {
+  width: auto;
+  height: var(--strip-height);
+}
+
 .readout {
+  display: flex;
+  flex-direction: column;
+  column-gap: 0.6em;
   margin: 0;
   font-family: var(--chakra-fonts-mono);
   font-size: 0.75rem;
@@ -132,20 +151,25 @@
   color: var(--chakra-colors-ink);
 }
 
+/* A layer name never breaks inside itself ("ERP · SAP" stays whole). */
+.readoutItem {
+  white-space: nowrap;
+}
+
+/* Listed one per line beside the inset: no separators. */
+.readoutSeparator {
+  display: none;
+}
+
 @media screen and (min-width: 48em) {
   .indicator .stepButton {
     display: inline-flex;
   }
 
   .console {
-    width: min(calc(var(--grid-cell) * 12), calc((var(--stage-height) - 19rem) / 1.12));
+    width: min(calc(var(--grid-cell) * 12), calc((var(--stage-height) - 21.5rem) / 1.12));
   }
 
-  /* The 10-cell strip sits centred on the 16-cell frame, on the grid lines. */
-  .diagram {
-    width: calc(var(--grid-cell) * 10);
-    margin-inline-start: calc(var(--grid-cell) * 3);
-  }
 }
 
 /* Desktop: diagram column at left, console column at right. */
@@ -165,19 +189,35 @@
     padding-inline-start: var(--grid-cell);
   }
 
+  /*
+   * The portrait drawing fills the left column: as tall as the stage allows
+   * under the bar and the readout, never wider than the column (10 x 16 cells).
+   */
   .diagram {
+    --diagram-height: min(
+      calc(var(--stage-height) - var(--grid-cell) * 2.6),
+      calc(var(--frame-width) / 2 * 1.6)
+    );
+    --diagram-width: calc(var(--diagram-height) * 0.625);
     align-self: center;
-    width: 100%;
-    margin-inline-start: 0;
-    gap: 12px;
+    grid-template-columns: var(--diagram-width);
+    row-gap: 12px;
   }
 
-  .diagram svg {
-    max-height: calc(var(--stage-height) - var(--grid-cell) * 2.5);
+  .diagram svg[data-layout="stage"] {
+    width: var(--diagram-width);
+    height: var(--diagram-height);
   }
 
+  /* One line under the drawing, starting on its first node column. */
   .readout {
-    padding-inline-start: var(--grid-cell);
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-inline-start: calc(var(--diagram-width) / 10);
+  }
+
+  .readoutSeparator {
+    display: inline;
   }
 
   .console {

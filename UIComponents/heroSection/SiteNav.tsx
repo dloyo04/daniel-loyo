@@ -14,7 +14,7 @@ const navLinkStyles: LinkProps = {
   minHeight: "44px",
   color: "ink",
   textDecoration: "none",
-  _hover: { color: "accent", textDecoration: "none" },
+  _hover: { color: "accentText", textDecoration: "none" },
   _focusVisible: { outline: "2px solid", outlineColor: "accent", outlineOffset: "3px" },
 };
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import { LuArrowDown, LuArrowUp } from "react-icons/lu";
 import type { ConsoleScreenStrings } from "../console/ConsoleScreen";
 import { RetroConsole } from "../console/RetroConsole";
+import { usePrefersReducedMotion } from "../console/console.hooks";
 import { tabForNode, type ConsoleContent, type ConsoleEntry } from "../console/console.types";
 import { CURRENT_SLOT_MS, WiringDiagram, type DiagramNodeLink } from "../heroSection/WiringDiagram";
 import type { DiagramNodeId } from "../heroSection/wiringDiagram.data";
@@ -11,7 +12,7 @@ import { formatMessage, type DiagramStrings, type SequenceStrings } from "../i18
 import { GridFrame } from "../shared/GridFrame";
 import { SectionHeader } from "../shared/SectionHeader";
 import { SignalButton } from "../shared/SignalButton";
-import { litLayerLabels, nodeStepIndex, switchDelays, type SequenceStep } from "./sequence.steps";
+import { arrivalTime, litLayerLabels, nodeStepIndex, switchDelays, type SequenceStep } from "./sequence.steps";
 import styles from "./CircuitSequence.module.css";
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -61,6 +62,9 @@ export interface CircuitSequenceProps {
  * console; the track below it is one step long per step, and the scroll
  * position picks the active step. Each step lights its part of the circuit,
  * sends the current along the connectors and puts its record on the console.
+ *
+ * Step 00 is the profile: the circuit is still dark and the console shows the
+ * bio. Steps are numbered from 00, so the counter reads 00 / NN.
  *
  * Every step's text is also server-rendered as an article (visually hidden
  * while the stage runs, a plain list when scripting is off), so the content
@@ -136,7 +140,7 @@ export const CircuitSequence = ({
       const target = steps[index];
       links[nodeId] = {
         href: `#${target.anchor}`,
-        label: formatMessage(strings.goToStep, { number: pad(index + 1), label: target.label }),
+        label: formatMessage(strings.goToStep, { number: pad(index), label: target.label }),
       };
     }
     return links;
@@ -161,15 +165,23 @@ export const CircuitSequence = ({
     [step, steps, view.from],
   );
 
+  // The console reacts once the current has reached the step's nodes: wire
+  // fills, node lights, then the console turns, powers on and types. With
+  // reduced motion the circuit switches at once, so the console does too.
+  const reducedMotion = usePrefersReducedMotion();
+  const [consoleNodeId, setConsoleNodeId] = useState(steps[0].nodeId);
+  useEffect(() => {
+    const wait = reducedMotion ? 0 : arrivalTime(circuit.delays, CURRENT_SLOT_MS);
+    const timer = window.setTimeout(() => setConsoleNodeId(step.nodeId), wait);
+    return () => window.clearTimeout(timer);
+  }, [circuit.delays, reducedMotion, step.nodeId]);
+
   const layers = litLayerLabels(step, diagramLabels.nodes);
   const technologiesLabel = consoleStrings.technologies;
-  const intro = content.tabs.perfil[0];
   const titleId = "sequence-title";
 
   return (
     <section aria-labelledby={titleId} className={styles.section}>
-      {intro && <StepArticle entry={intro} heading={strings.intro} technologiesLabel={technologiesLabel} />}
-
       <div ref={trackRef} className={styles.track}>
         <div className={styles.stage}>
           <GridFrame className={styles.frame}>
@@ -185,8 +197,8 @@ export const CircuitSequence = ({
                   <LuArrowUp aria-hidden="true" />
                 </SignalButton>
                 <p className={styles.position}>
-                  <span className={styles.positionNumber}>{pad(view.index + 1)}</span>
-                  <span className={styles.positionTotal}>/ {pad(count)}</span>
+                  <span className={styles.positionNumber}>{pad(view.index)}</span>
+                  <span className={styles.positionTotal}>/ {pad(count - 1)}</span>
                   <span className={styles.positionLabel}>{step.label}</span>
                 </p>
                 <SignalButton
@@ -208,15 +220,30 @@ export const CircuitSequence = ({
                 nodeLinks={nodeLinks}
                 onNodeActivate={handleNodeActivate}
               />
+              {/* One item per layer, each kept on one line: listed beside the inset, one line under the stage drawing. */}
               <p className={styles.readout}>
-                <span className={styles.readoutKey}>{strings.layers}</span> {layers.length > 0 ? layers.join(" / ") : "—"}
+                <span className={styles.readoutKey}>{strings.layers}</span>
+                {layers.length > 0 ? (
+                  layers.map((layer, index) => (
+                    <span key={layer} className={styles.readoutItem}>
+                      {index > 0 && (
+                        <span className={styles.readoutSeparator} aria-hidden="true">
+                          /{" "}
+                        </span>
+                      )}
+                      {layer}
+                    </span>
+                  ))
+                ) : (
+                  <span className={styles.readoutItem}>—</span>
+                )}
               </p>
             </div>
 
             <div className={styles.console}>
               <RetroConsole
                 content={content}
-                activeNodeId={step.nodeId}
+                activeNodeId={consoleNodeId}
                 defaultTab={tabForNode(steps[0].nodeId)}
                 label={consoleLabel}
                 strings={consoleStrings}
@@ -233,7 +260,7 @@ export const CircuitSequence = ({
                 {entry && (
                   <StepArticle
                     entry={entry}
-                    heading={`${pad(index + 1)} · ${entry.title}`}
+                    heading={`${pad(index)} · ${item.kind === "profile" ? item.label : entry.title}`}
                     technologiesLabel={technologiesLabel}
                   />
                 )}

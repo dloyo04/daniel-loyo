@@ -2,10 +2,10 @@
 
 import { ContactShadows, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { MathUtils, PlaneGeometry, Vector3, type Camera, type Group, type PerspectiveCamera } from "three";
 import { system } from "@/theme";
-import { CONSOLE_SCREEN_ASPECT } from "./console.types";
+import { CONSOLE_SCREEN_ASPECT, CONSOLE_TURN_MS, CONSOLE_TURN_STEPS } from "./console.types";
 
 /** Raw palette value from theme.ts (three.js needs a color, not a CSS variable). */
 const token = (path: string) => String(system.token(`colors.schematic.${path}`));
@@ -133,8 +133,25 @@ interface ConsoleModelProps {
   onReady: () => void;
 }
 
+/** A turn in progress: the yaw moves from `from` to `to` in discrete steps. */
+interface Turn {
+  from: number;
+  to: number;
+  start: number;
+}
+
+/** Yaw of a turn at `now`: quantised to CONSOLE_TURN_STEPS positions, like a stepper motor. */
+const steppedYaw = (turn: Turn, now: number) => {
+  const progress = Math.min(1, (now - turn.start) / CONSOLE_TURN_MS);
+  const step = progress >= 1 ? 1 : Math.floor(progress * CONSOLE_TURN_STEPS) / CONSOLE_TURN_STEPS;
+  return { yaw: turn.from + (turn.to - turn.from) * step, done: progress >= 1 };
+};
+
 const ConsoleModel = ({ screenRef, yaw, kick, reducedMotion, onReady }: ConsoleModelProps) => {
   const group = useRef<Group>(null);
+  const turn = useRef<Turn | null>(null);
+  // The group's rotation is driven from here; the prop only sets the first pose.
+  const [initialYaw] = useState(yaw);
   const reported = useRef(false);
   const invalidate = useThree((state) => state.invalidate);
   const screenGeometry = useScreenGeometry();
@@ -161,29 +178,36 @@ const ConsoleModel = ({ screenRef, yaw, kick, reducedMotion, onReady }: ConsoleM
     return () => observer.disconnect();
   }, [screenRef, invalidate]);
 
-  // Start the render loop whenever the target angle moves.
-  useEffect(() => invalidate(), [yaw, invalidate]);
+  // A new target angle: step from the current pose to it (instantly with reduced motion).
+  useEffect(() => {
+    const model = group.current;
+    if (!model) return;
+    turn.current = reducedMotion ? null : { from: model.rotation.y, to: yaw, start: performance.now() };
+    if (reducedMotion) model.rotation.y = yaw;
+    invalidate();
+  }, [yaw, reducedMotion, invalidate]);
 
-  // A new node while already facing: jolt aside, then turn back to the visitor.
+  // A new node while already facing: jolt aside, then step back to the visitor.
   useEffect(() => {
     const model = group.current;
     if (!model || kick === 0 || reducedMotion) return;
-    if (Math.abs(model.rotation.y - yaw) < 0.02) model.rotation.y = yaw - KICK_YAW;
+    if (Math.abs(model.rotation.y - yaw) < 0.02) {
+      turn.current = { from: yaw - KICK_YAW, to: yaw, start: performance.now() };
+    }
     invalidate();
     // Only a new kick should trigger this, not a change of target angle.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kick]);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     const model = group.current;
     if (!model) return;
-    if (reducedMotion) {
-      model.rotation.y = yaw;
-    } else {
-      const next = MathUtils.damp(model.rotation.y, yaw, 10, Math.min(delta, 1 / 30));
-      model.rotation.y = Math.abs(next - yaw) < 0.0005 ? yaw : next;
+    if (turn.current) {
+      const { yaw: next, done } = steppedYaw(turn.current, performance.now());
+      model.rotation.y = next;
+      if (done) turn.current = null;
       // frameloop="demand": keep asking for frames only while turning.
-      if (model.rotation.y !== yaw) invalidate();
+      else invalidate();
     }
 
     // Lay the DOM screen onto the glass for this frame.
@@ -201,7 +225,7 @@ const ConsoleModel = ({ screenRef, yaw, kick, reducedMotion, onReady }: ConsoleM
   const enamel = { color: colors.enamel, roughness: 0.62, metalness: 0 };
 
   return (
-    <group ref={group} rotation-y={reducedMotion ? 0 : yaw}>
+    <group ref={group} rotation-y={initialYaw}>
       {/* Front shell and the tapered rear housing behind it. */}
       <RoundedBox args={[BODY.w, BODY.h, BODY.d]} radius={0.055} smoothness={4}>
         <meshStandardMaterial {...enamel} />

@@ -7,16 +7,18 @@ import type { Locale } from '../../../domain/locale';
 export const mockProjects: Project[] = [
   {
     id: 'proj-1',
-    period: '2023 - Presente',
+    period: 'Enero 2025 - Febrero 2025',
     title: 'Mercadito Ecommerce',
-    description: 'Una plataforma web completa para la gestión de productos y pedidos, construida con Clean Architecture y Next.js.',
+    description: 'Catálogo de e-commerce con estado global, filtros de búsqueda y un carrito lateral que se actualiza sin recargar la página.',
     imageUrl: '/images/mercadito.png',
     projectUrl: 'https://ecommercewithreact-a20oe9y99-dloyo04s-projects.vercel.app/',
     tags: [
-      { name: 'Next.js' },
+      { name: 'React' },
       { name: 'TypeScript' },
-      { name: 'Chakra UI' },
+      { name: 'Zustand' },
+      { name: 'TailwindCSS' },
     ],
+    layers: ['web'],
   },
   {
     id: 'proj-2',
@@ -29,6 +31,7 @@ export const mockProjects: Project[] = [
       { name: 'Next.js', },
       { name: 'Framer Motion', },
     ],
+    layers: ['web'],
   },
 ];
 
@@ -39,6 +42,8 @@ export const mockWorkExperience: WorkExperience[] = [
     title: 'Desarrollador Full Stack',
     company: 'Tiendas Daka',
     description: 'Desarrollador Full Stack responsable y encargado del proyecto de gestión y automatización de gastos e importación de mercancías marítimas internacionales. Responsable de la arquitectura y desarrollo integral (end-to-end) de una aplicación para la gestión de gastos nacionales y logística de importaciones. Desarrollo completo del Backend con NestJS incluyendo API REST, lógica de negocio, modelado de base de datos relacional con TypeORM, gestión de datos maestros y sistema de trazabilidad y auditoría de punta a punta. Construcción y mantenimiento de la interfaz de usuario (UI/UX) con Vue.js para la administración en una interfaz de dashboard. Integración con SAP para sincronización de facturas de anticipos y pagos, automatizando procesos internos y mejorando el control de la gestión naviera.',
+    // Screen-length copy for the console, condensed from the description above.
+    summary: 'Responsable end-to-end de una app de gastos nacionales e importaciones marítimas. API REST con NestJS y TypeORM, dashboard en Vue.js e integración con SAP de facturas y pagos.',
     imageUrl: '/images/tiendas-daka.png',
     tags: [
       { name: 'NestJS' },
@@ -48,14 +53,17 @@ export const mockWorkExperience: WorkExperience[] = [
       { name: 'SAP Integration' },
       { name: 'TypeScript' },
     ],
+    // From the CV: Vue.js admin dashboard, NestJS API, TypeORM data model, SAP integration.
+    layers: ['web', 'api', 'data', 'erp'],
   },
 ];
 
+// Full stack positioning from PRODUCT.md and the CV: only confirmed facts.
 export const mockBio: Bio = {
   heading: "Un poco sobre mí",
   paragraphs: [
-    "Soy un desarrollador apasionado por crear interfaces de usuario intuitivas y performantes.",
-    "Con experiencia en el ecosistema de React y un fuerte enfoque en la arquitectura de software, busco transformar ideas complejas en productos digitales elegantes y funcionales."
+    "Soy desarrollador full stack en Valencia, Venezuela, y construyo productos de punta a punta.",
+    "Frontends con React, Next.js y Vue.js, APIs REST con NestJS, datos con Prisma y TypeORM, integración con SAP y apps móviles con Flutter.",
   ]
 };
 
@@ -78,8 +86,8 @@ export const mockPresentation: Presentation = {
  */
 const englishProjectText: Record<string, Pick<Project, 'period' | 'description'>> = {
   'proj-1': {
-    period: '2023 - Present',
-    description: 'A complete web platform for managing products and orders, built with Clean Architecture and Next.js.',
+    period: 'January 2025 - February 2025',
+    description: 'E-commerce catalog with global state, search filters and a cart sidebar that updates without reloading the page.',
   },
   'proj-2': {
     period: '2020 - 2022',
@@ -87,19 +95,20 @@ const englishProjectText: Record<string, Pick<Project, 'period' | 'description'>
   },
 };
 
-const englishWorkText: Record<string, Pick<WorkExperience, 'period' | 'title' | 'description'>> = {
+const englishWorkText: Record<string, Pick<WorkExperience, 'period' | 'title' | 'description' | 'summary'>> = {
   'work-1': {
     period: 'October 2025 - Present',
     title: 'Full Stack Developer',
     description: 'Full Stack Developer responsible for and in charge of the project for managing and automating expenses and international maritime goods imports. Responsible for the architecture and end-to-end development of an application for national expense management and import logistics. Complete backend development with NestJS, including the REST API, business logic, relational database modeling with TypeORM, master data management and an end-to-end traceability and audit system. Building and maintaining the user interface (UI/UX) with Vue.js for administration in a dashboard interface. Integration with SAP to synchronize advance invoices and payments, automating internal processes and improving control of shipping management.',
+    summary: 'End-to-end owner of an app for national expenses and maritime imports. REST API with NestJS and TypeORM, a Vue.js dashboard and SAP integration for invoices and payments.',
   },
 };
 
 const englishBio: Bio = {
   heading: 'A little about me',
   paragraphs: [
-    'I am a developer passionate about building intuitive, performant user interfaces.',
-    'With experience in the React ecosystem and a strong focus on software architecture, I aim to turn complex ideas into elegant, functional digital products.',
+    'I am a full stack developer based in Valencia, Venezuela, and I build products end to end.',
+    'React, Next.js and Vue.js frontends, NestJS REST APIs, Prisma and TypeORM data, SAP integration and Flutter mobile apps.',
   ],
 };
 

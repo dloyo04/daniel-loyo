@@ -71,8 +71,9 @@ export interface DiagramNodeLink {
   label: string;
 }
 
-// Sequence styling. Off is instant; on, the dash steps along the connector
-// and nodes switch at their delay. Reduced motion drops every transition.
+// Sequence styling. Off is instant (wires, nodes and sub-nodes all clear in
+// the step's first frame); on, the dash steps along the connector and nodes
+// switch at their delay. Reduced motion drops every transition.
 const circuitCss: SystemStyleObject = {
   "& .current": {
     transitionProperty: "stroke-dashoffset",
@@ -81,6 +82,7 @@ const circuitCss: SystemStyleObject = {
   },
   "& .current[data-on='false']": { transition: "none" },
   "& .node-fill": { transitionProperty: "fill, stroke", transitionDuration: "1ms", transitionTimingFunction: "steps(1, end)" },
+  "& [data-lit='false'] .node-fill": { transition: "none" },
   "& .node-link": { cursor: "pointer", outline: "none" },
   "& .node-ring": { opacity: 0, stroke: "ink" },
   "& .node-link:hover .node-ring": { opacity: 1 },
@@ -95,11 +97,7 @@ const toPath = (points: GridPoint[], unit: number) =>
     .map((point, index) => `${index === 0 ? "M" : "L"}${point.col * unit} ${point.row * unit}`)
     .join(" ");
 
-const nodeRadius = (node: DiagramNode, unit: number) => {
-  if (node.kind === "layer") return unit * 0.3;
-  if (node.kind === "language") return unit * 0.2;
-  return unit * 0.26;
-};
+const nodeRadius = (node: DiagramNode, layout: DiagramLayout) => layout.radius[node.kind] * layout.unit;
 
 interface NodeMarkProps {
   node: DiagramNode;
@@ -114,11 +112,11 @@ interface NodeMarkProps {
 }
 
 const NodeMark = ({ node, label, layout, lit, delay = 0, link, onActivate }: NodeMarkProps) => {
-  const { at, label: placement } = layout.nodes[node.id];
+  const { at, label: placement, labelLift, hitShift = 0 } = layout.nodes[node.id];
   const { unit } = layout;
   const cx = at.col * unit;
   const cy = at.row * unit;
-  const r = nodeRadius(node, unit);
+  const r = nodeRadius(node, layout);
   const inCircuit = lit !== undefined;
   const switchStyle = inCircuit ? { transitionDelay: `${delay}ms` } : undefined;
   const isLayer = node.kind === "layer";
@@ -126,8 +124,9 @@ const NodeMark = ({ node, label, layout, lit, delay = 0, link, onActivate }: Nod
   const monoLabel = layout.monoLabels || !isLayer;
 
   const labelPositions: Record<LabelPlacement, SVGProps<SVGTextElement>> = {
-    ne: { x: cx + unit * 0.4, y: cy - unit * 0.3 },
+    ne: { x: cx + Math.max(unit * 0.4, r + unit * 0.06), y: cy - unit * (labelLift ?? layout.labelLift ?? 0.3) },
     e: { x: cx + r + unit * 0.22, y: cy, dominantBaseline: "central" },
+    w: { x: cx - r - unit * 0.22, y: cy, dominantBaseline: "central", textAnchor: "end" },
     s: { x: cx, y: cy + r + unit * 0.12 + fontSize * 0.8, textAnchor: "middle" },
     n: { x: cx, y: cy - r - unit * 0.22, textAnchor: "middle" },
   };
@@ -197,7 +196,19 @@ const NodeMark = ({ node, label, layout, lit, delay = 0, link, onActivate }: Nod
   // A real link: works without JS (anchor to the step) and is enhanced by `onActivate`.
   return (
     <a href={link.href} aria-label={link.label} className="node-link" onClick={(event) => onActivate?.(node.id, event)}>
-      <circle cx={cx} cy={cy} r={Math.max(r + unit * 0.2, unit * 0.5)} style={{ fill: "transparent" }} />
+      {layout.hitSize ? (
+        // A square target at least 24 CSS px wide where the drawing is scaled down.
+        <rect
+          x={cx - (layout.hitSize * unit) / 2}
+          y={cy + (hitShift - layout.hitSize / 2) * unit}
+          width={layout.hitSize * unit}
+          height={layout.hitSize * unit}
+          className="node-hit"
+          style={{ fill: "transparent" }}
+        />
+      ) : (
+        <circle cx={cx} cy={cy} r={Math.max(r + unit * 0.2, unit * 0.5)} style={{ fill: "transparent" }} />
+      )}
       <circle
         cx={cx}
         cy={cy}

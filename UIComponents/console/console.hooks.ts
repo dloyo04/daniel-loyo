@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -68,34 +68,73 @@ const TYPE_MS_PER_CHAR = 9;
 const TYPE_MIN_MS = 240;
 const TYPE_MAX_MS = 1100;
 
+/** Later runs type only a short heading, capped so a record reads within about a second. */
+const QUICK_MS_PER_CHAR = 7;
+const QUICK_MIN_MS = 120;
+const QUICK_MAX_MS = 420;
+
+export interface TypewriterTiming {
+  /** Hold before the first run types when it starts with a node change (the console turns and powers on). */
+  nodeDelayMs?: number;
+  /** Characters typed by every later run (the leading heading); the rest is shown at once. */
+  quickTotal?: number;
+  /** Hold before a later run types when it starts with a node change (the picture opens). */
+  quickDelayMs?: number;
+}
+
 /**
  * Number of characters revealed by the typewriter. Restarts whenever `runKey`
- * changes while enabled; `Infinity` means everything is shown.
+ * or `nodeKey` changes while enabled; `Infinity` means everything is shown.
+ *
+ * The first run is the rehearsed reveal: the whole page types, held back by
+ * `nodeDelayMs` when it starts with a node change. Every later run types only
+ * `quickTotal` characters, quickly, then shows the rest at once. A new run
+ * cancels the one in flight, so skipped records never finish typing late.
  */
-export const useTypewriter = (total: number, runKey: string, enabled: boolean) => {
+export const useTypewriter = (
+  total: number,
+  runKey: string,
+  nodeKey: string,
+  enabled: boolean,
+  { nodeDelayMs = 0, quickTotal = total, quickDelayMs = 0 }: TypewriterTiming = {},
+) => {
   const [revealed, setRevealed] = useState(Number.POSITIVE_INFINITY);
+  const previousNode = useRef(nodeKey);
+  const hasRun = useRef(false);
 
   useEffect(() => {
+    const nodeChanged = previousNode.current !== nodeKey;
+    previousNode.current = nodeKey;
     if (!enabled || total === 0) {
       setRevealed(Number.POSITIVE_INFINITY);
       return;
     }
-    const duration = Math.min(TYPE_MAX_MS, Math.max(TYPE_MIN_MS, total * TYPE_MS_PER_CHAR));
-    const start = performance.now();
+    const focal = !hasRun.current;
+    hasRun.current = true;
+    const typed = focal ? total : Math.min(quickTotal, total);
+    if (typed === 0) {
+      setRevealed(Number.POSITIVE_INFINITY);
+      return;
+    }
+    const duration = focal
+      ? Math.min(TYPE_MAX_MS, Math.max(TYPE_MIN_MS, typed * TYPE_MS_PER_CHAR))
+      : Math.min(QUICK_MAX_MS, Math.max(QUICK_MIN_MS, typed * QUICK_MS_PER_CHAR));
+    const delay = nodeChanged ? (focal ? nodeDelayMs : quickDelayMs) : 0;
+    const start = performance.now() + delay;
     let frame = 0;
     setRevealed(0);
     const tick = (now: number) => {
-      const progress = (now - start) / duration;
+      const progress = Math.max(0, now - start) / duration;
       if (progress >= 1) {
         setRevealed(Number.POSITIVE_INFINITY);
         return;
       }
-      setRevealed(Math.floor(progress * total));
+      setRevealed(Math.floor(progress * typed));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [runKey, enabled, total]);
+  }, [runKey, nodeKey, enabled, total, nodeDelayMs, quickTotal, quickDelayMs]);
 
   return revealed;
 };

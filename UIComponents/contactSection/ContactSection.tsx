@@ -85,7 +85,7 @@ export const ContactSection = ({ socialLinks, cvHref, number, id, locale, string
                       textDecorationThickness="1px"
                       textUnderlineOffset="0.25em"
                       overflowWrap="anywhere"
-                      _hover={{ color: 'accent' }}
+                      _hover={{ color: 'accentText' }}
                       _focusVisible={{ outline: '2px solid', outlineColor: 'accent', outlineOffset: '2px' }}
                     >
                       {link.platform === 'Curriculum' ? strings.downloadCv : link.handle}

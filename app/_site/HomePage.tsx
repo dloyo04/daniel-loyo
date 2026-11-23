@@ -32,9 +32,14 @@ export async function HomePage({ locale }: { locale: Locale }) {
     strings: dict.console,
     platforms: dict.common.platforms,
   });
-  const steps = buildSequenceSteps({ workExperience, projects, nodeLabels: dict.diagram.nodes });
+  const steps = buildSequenceSteps({
+    workExperience,
+    projects,
+    nodeLabels: dict.diagram.nodes,
+    profileLabel: dict.sequence.intro,
+  });
   const { technologies, newTab, platforms } = dict.common;
-  const { tabs, tablistLabel, boot, skipBoot, empty } = dict.console;
+  const { tabs, tablistLabel, boot, skipBoot, empty, more, restart, pageLabel } = dict.console;
 
   return (
     <>
@@ -61,7 +66,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
           strings={dict.sequence}
           diagramLabels={dict.diagram}
           consoleLabel={dict.console.label}
-          consoleStrings={{ tabs, tablistLabel, boot, skipBoot, empty, technologies, newTab }}
+          consoleStrings={{ tabs, tablistLabel, boot, skipBoot, empty, more, restart, pageLabel, technologies, newTab }}
         />
         <ContactSection
           id={CONTACT_ANCHOR}
