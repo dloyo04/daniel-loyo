@@ -64,7 +64,7 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 | 03 | `feat/retro-schematic-redesign-03-console` | T3 | `f07ade0` |
 | 04 | `feat/retro-schematic-redesign-04-sequence` | T4 | `cdb1c49` |
 | 05 | `feat/retro-schematic-redesign-05-i18n` | T5 | `a3687f4` |
-| 06 | `feat/retro-schematic-redesign-06-finish` | T6 | — |
+| 06 | `feat/retro-schematic-redesign-06-finish` | T6 | `3d11f3d` |
 
 ## Tasks
 
@@ -95,6 +95,7 @@ Out: Sanity Studio schema changes (the studio is not in this repo), new copy cla
 | T3 | done | `f07ade0` | lint 0 errors; `tsc --noEmit` pass (parent re-run pass); build pass (three.js lazy chunk); WebGL verified headless (SwiftShader) at 1440/390, fallback and reduced motion checked; parent viewed final pair | medium, review_due false (`under_budget` reported at 4350 base-diff lines; flagged as suspicious to the owner) |
 | T4 | done | `cdb1c49` | writer: lint 0 errors, tsc pass, runtime 8 steps at 1440/390 (console switches per step), click/Enter jump, reduced motion, no-JS list; parent: dropped `--turbopack` (cause of React #418 per writer's webpack vs turbopack test), fixed mock Daka period to CV (Oct 2025), re-ran tsc pass and `npm run build` pass; parent viewed step 5 capture | medium, review_due false (`under_budget`, 6047 base-diff lines); a transient run during an index.lock reported high/0 lines and was discarded |
 | T5 | done | `a3687f4` | writer: lint 0 errors, tsc pass, build pass with `/` and `/en` static, runtime lang/switch/hash/translations at 1440/390, no hydration errors; parent: removed inaccurate "Ref: Tiendas Daka" from the API layer (AWS work comes from Intelix, not Daka), re-ran tsc pass, viewed EN step capture | medium, review_due false (`under_budget`, 7007 base-diff lines) |
+| T6 | done | `3d11f3d` | 3 fix batches; each writer: lint 0 errors, tsc pass, build pass, runtime ES/EN 1440/390; parent re-ran tsc each batch and viewed captures; impeccable finish review `ship` (third pass), motion review `ship`; DESIGN.md refreshed | medium, review_due false (`under_budget`, 8629 base-diff lines) |
 
 ## T6 review round 1 (2026-11-20)
 

@@ -1,25 +1,36 @@
 /**
- * Static model of the hero wiring diagram: the full stack drawn as one
- * schematic. Nodes and edges are layout independent (ids, kinds, signal
- * colors); each responsive layout places them on its own grid in cell units,
- * so 1 grid unit always equals one cell of the page's visible grid.
- *
- * Ids are stable on purpose: later tasks attach per-node content and drive
- * the scroll-linked current (node activation, stroke-dashoffset) by id.
+ * Static model of the wiring diagram: the full stack drawn as one schematic.
+ * Nodes and edges are layout independent (ids, kinds, signal colors); each
+ * responsive layout places them on an orthogonal grid in cell units.
  */
 
 export type DiagramNodeId =
   | "web"
+  | "react"
+  | "nextjs"
   | "mobile"
-  | "api"
-  | "data"
-  | "erp"
   | "kotlin"
+  | "ktor"
+  | "kmp"
+  | "sqldelight"
+  | "sqlite"
+  | "offline"
+  | "api"
   | "go"
   | "python"
+  | "javascript"
+  | "aws"
+  | "lambdas"
+  | "glue"
+  | "s3"
+  | "microservices"
+  | "data"
+  | "erp"
+  | "sap"
+  | "softland"
   | "terminal";
 
-/** `layer`: a stack layer; `language`: a language sub-node; `terminal`: where the circuit ends (actions). */
+/** `layer`: a stack layer; `language`: a sub-node; `terminal`: where the circuit ends (contact). */
 export type DiagramNodeKind = "layer" | "language" | "terminal";
 
 /** Connector colors of the schematic: hazard red carries the main current. */
@@ -28,12 +39,27 @@ export type DiagramSignal = "hazard" | "amber" | "cobalt";
 export type DiagramEdgeId =
   | "web-api"
   | "mobile-api"
-  | "api-data"
+  | "api-aws"
+  | "aws-data"
   | "data-erp"
   | "erp-terminal"
+  | "web-react"
+  | "web-nextjs"
   | "mobile-kotlin"
+  | "mobile-ktor"
+  | "mobile-kmp"
+  | "mobile-sqldelight"
+  | "mobile-sqlite"
+  | "mobile-offline"
   | "api-go"
-  | "api-python";
+  | "api-python"
+  | "api-javascript"
+  | "aws-lambdas"
+  | "aws-glue"
+  | "aws-s3"
+  | "aws-microservices"
+  | "erp-sap"
+  | "erp-softland";
 
 /** Hero layouts (`narrow`, `medium`, `wide`) and scroll sequence layouts (`strip`, `stage`). */
 export type DiagramLayoutId = "narrow" | "medium" | "wide" | "strip" | "stage";
@@ -51,6 +77,8 @@ export type LabelPlacement = "ne" | "e" | "w" | "s" | "n";
 export interface DiagramNode {
   id: DiagramNodeId;
   kind: DiagramNodeKind;
+  /** Optional scale multiplier over the kind's radius (e.g. a larger Mobile hub). */
+  radiusScale?: number;
 }
 
 export interface DiagramEdge {
@@ -65,11 +93,7 @@ export interface NodePlacement {
   label?: LabelPlacement;
   /** Overrides the layout's `labelLift` for this node's above-right label. */
   labelLift?: number;
-  /**
-   * Moves a linked node's square hit target up (negative) or down, in cells,
-   * so two nodes one row apart split the space between them instead of
-   * overlapping. Only used with `hitSize`.
-   */
+  /** Moves a linked node's square hit target up (negative) or down, in cells. */
   hitShift?: number;
 }
 
@@ -89,198 +113,172 @@ export interface DiagramLayout {
   monoLabels?: boolean;
   /** Height of an above-right (`ne`) label's baseline over its node, as a fraction of `unit` (default 0.3). */
   labelLift?: number;
-  /**
-   * Side of a linked node's square hit target, in cells. Set where the drawing
-   * is scaled down (the strip) so every node link stays at least 24 CSS px
-   * square; without it the hit target is a circle just past the node.
-   */
+  /** Side of a linked node's square hit target, in cells. */
   hitSize?: number;
   nodes: Record<DiagramNodeId, NodePlacement>;
   /** Bend points between `from` and `to`; every segment must be horizontal or vertical. */
   routes: Record<DiagramEdgeId, GridPoint[]>;
-  /** The terminal's action group: grows to the right of the terminal node (hero layouts only). */
+  /** The terminal's action group (unused in sequence layouts). */
   actions?: { direction: "row" | "column" };
 }
 
 export const diagramNodes: DiagramNode[] = [
   { id: "web", kind: "layer" },
-  { id: "mobile", kind: "layer" },
-  { id: "api", kind: "layer" },
-  { id: "data", kind: "layer" },
-  { id: "erp", kind: "layer" },
+  { id: "react", kind: "language" },
+  { id: "nextjs", kind: "language" },
+  { id: "mobile", kind: "layer", radiusScale: 1.32 },
   { id: "kotlin", kind: "language" },
+  { id: "ktor", kind: "language" },
+  { id: "kmp", kind: "language" },
+  { id: "sqldelight", kind: "language" },
+  { id: "sqlite", kind: "language" },
+  { id: "offline", kind: "language" },
+  { id: "api", kind: "layer" },
   { id: "go", kind: "language" },
   { id: "python", kind: "language" },
+  { id: "javascript", kind: "language" },
+  { id: "aws", kind: "layer" },
+  { id: "lambdas", kind: "language" },
+  { id: "glue", kind: "language" },
+  { id: "s3", kind: "language" },
+  { id: "microservices", kind: "language" },
+  { id: "data", kind: "layer" },
+  { id: "erp", kind: "layer" },
+  { id: "sap", kind: "language" },
+  { id: "softland", kind: "language" },
   { id: "terminal", kind: "terminal" },
 ];
 
 /**
- * Main current in hazard red: web and mobile both feed the API, then data,
- * ERP and the terminal. Mobile's language branch in amber; backend languages
- * in cobalt.
+ * Main current in hazard red: Web and Mobile feed API, API feeds AWS, AWS
+ * feeds Data, Data feeds ERP, and ERP closes at the terminal.
  */
 export const diagramEdges: DiagramEdge[] = [
   { id: "web-api", from: "web", to: "api", signal: "hazard" },
   { id: "mobile-api", from: "mobile", to: "api", signal: "hazard" },
-  { id: "api-data", from: "api", to: "data", signal: "hazard" },
+  { id: "api-aws", from: "api", to: "aws", signal: "hazard" },
+  { id: "aws-data", from: "aws", to: "data", signal: "hazard" },
   { id: "data-erp", from: "data", to: "erp", signal: "hazard" },
   { id: "erp-terminal", from: "erp", to: "terminal", signal: "hazard" },
+  { id: "web-react", from: "web", to: "react", signal: "cobalt" },
+  { id: "web-nextjs", from: "web", to: "nextjs", signal: "cobalt" },
   { id: "mobile-kotlin", from: "mobile", to: "kotlin", signal: "amber" },
+  { id: "mobile-ktor", from: "mobile", to: "ktor", signal: "amber" },
+  { id: "mobile-kmp", from: "mobile", to: "kmp", signal: "amber" },
+  { id: "mobile-sqldelight", from: "mobile", to: "sqldelight", signal: "amber" },
+  { id: "mobile-sqlite", from: "mobile", to: "sqlite", signal: "amber" },
+  { id: "mobile-offline", from: "mobile", to: "offline", signal: "amber" },
   { id: "api-go", from: "api", to: "go", signal: "cobalt" },
   { id: "api-python", from: "api", to: "python", signal: "cobalt" },
+  { id: "api-javascript", from: "api", to: "javascript", signal: "cobalt" },
+  { id: "aws-lambdas", from: "aws", to: "lambdas", signal: "amber" },
+  { id: "aws-glue", from: "aws", to: "glue", signal: "amber" },
+  { id: "aws-s3", from: "aws", to: "s3", signal: "amber" },
+  { id: "aws-microservices", from: "aws", to: "microservices", signal: "amber" },
+  { id: "erp-sap", from: "erp", to: "sap", signal: "hazard" },
+  { id: "erp-softland", from: "erp", to: "softland", signal: "hazard" },
 ];
 
-/** Node sizes of the hero (the chosen sketch: r = 22 at a 60 unit cell, 6 unit strokes). */
-const HERO_RADIUS: Record<DiagramNodeKind, number> = { layer: 0.37, language: 0.25, terminal: 0.3 };
+const HERO_RADIUS: Record<DiagramNodeKind, number> = { layer: 0.36, language: 0.22, terminal: 0.3 };
 
 /**
- * Phones: the circuit re-laid as a column, 10 cells wide. Web comes down the
- * left edge and mobile in from the top, both into the API; the main current
- * then runs right to data and back under it to ERP and the terminal. The
- * scroll sequence draws this same geometry (the `strip` and `stage` layouts).
+ * Base portrait circuit (14 x 22 cells): Web top-left, a larger Mobile hub
+ * offset to the right with its 6 offline-first sub-nodes, API and AWS as
+ * separate nodes feeding Data, ERP (with SAP and Softland), and Contact.
  */
 const narrow: DiagramLayout = {
   id: "narrow",
-  cols: 10,
-  rows: 16,
+  cols: 15,
+  rows: 22,
   unit: 32,
   stroke: 4,
-  labelSize: { layer: 14, language: 13 },
+  labelSize: { layer: 16, language: 14 },
   radius: HERO_RADIUS,
   nodes: {
     web: { at: { col: 1, row: 1 }, label: "ne" },
-    mobile: { at: { col: 6, row: 3 }, label: "ne" },
-    kotlin: { at: { col: 8, row: 4 }, label: "s" },
-    api: { at: { col: 3, row: 6 }, label: "ne" },
-    go: { at: { col: 5, row: 8 }, label: "e" },
-    python: { at: { col: 5, row: 9 }, label: "e" },
-    data: { at: { col: 7, row: 6 }, label: "e" },
-    erp: { at: { col: 4, row: 11 }, label: "n" },
-    terminal: { at: { col: 4, row: 14 } },
+    react: { at: { col: 3, row: 2 }, label: "e" },
+    nextjs: { at: { col: 3, row: 3 }, label: "e" },
+
+    mobile: { at: { col: 8, row: 2 }, label: "n" },
+    kotlin: { at: { col: 10, row: 2 }, label: "e" },
+    ktor: { at: { col: 10, row: 3 }, label: "e" },
+    kmp: { at: { col: 10, row: 4 }, label: "e" },
+    sqldelight: { at: { col: 10, row: 5 }, label: "e" },
+    sqlite: { at: { col: 10, row: 6 }, label: "e" },
+    offline: { at: { col: 10, row: 7 }, label: "e" },
+
+    api: { at: { col: 2, row: 8 }, label: "n" },
+    go: { at: { col: 4, row: 9 }, label: "e" },
+    python: { at: { col: 4, row: 10 }, label: "e" },
+    javascript: { at: { col: 4, row: 11 }, label: "e" },
+
+    aws: { at: { col: 8, row: 12 }, label: "n" },
+    lambdas: { at: { col: 10, row: 12 }, label: "e" },
+    glue: { at: { col: 10, row: 13 }, label: "e" },
+    s3: { at: { col: 10, row: 14 }, label: "e" },
+    microservices: { at: { col: 10, row: 15 }, label: "e" },
+
+    data: { at: { col: 3, row: 16 }, label: "n" },
+
+    erp: { at: { col: 7, row: 18 }, label: "n" },
+    sap: { at: { col: 10, row: 18 }, label: "e" },
+    softland: { at: { col: 10, row: 19 }, label: "e" },
+
+    terminal: { at: { col: 7, row: 21 }, label: "e" },
   },
   routes: {
-    "web-api": [{ col: 1, row: 6 }],
-    "mobile-api": [{ col: 3, row: 3 }],
-    "api-data": [],
-    "data-erp": [{ col: 7, row: 11 }],
+    "web-api": [{ col: 1, row: 8 }],
+    "mobile-api": [
+      { col: 7, row: 2 },
+      { col: 7, row: 8 },
+    ],
+    "api-aws": [{ col: 2, row: 12 }],
+    "aws-data": [{ col: 8, row: 16 }],
+    "data-erp": [{ col: 3, row: 18 }],
     "erp-terminal": [],
-    "mobile-kotlin": [{ col: 8, row: 3 }],
-    "api-go": [{ col: 3, row: 8 }],
-    "api-python": [{ col: 3, row: 9 }],
+    "web-react": [{ col: 1, row: 2 }],
+    "web-nextjs": [{ col: 1, row: 3 }],
+    "mobile-kotlin": [],
+    "mobile-ktor": [{ col: 8, row: 3 }],
+    "mobile-kmp": [{ col: 8, row: 4 }],
+    "mobile-sqldelight": [{ col: 8, row: 5 }],
+    "mobile-sqlite": [{ col: 8, row: 6 }],
+    "mobile-offline": [{ col: 8, row: 7 }],
+    "api-go": [{ col: 2, row: 9 }],
+    "api-python": [{ col: 2, row: 10 }],
+    "api-javascript": [{ col: 2, row: 11 }],
+    "aws-lambdas": [],
+    "aws-glue": [{ col: 8, row: 13 }],
+    "aws-s3": [{ col: 8, row: 14 }],
+    "aws-microservices": [{ col: 8, row: 15 }],
+    "erp-sap": [],
+    "erp-softland": [{ col: 7, row: 19 }],
   },
-  actions: { direction: "column" },
 };
 
-/** Tablets and small laptops: the desktop staircase compressed to 16 cells. */
-const medium: DiagramLayout = {
-  id: "medium",
-  cols: 16,
-  rows: 8,
-  unit: 60,
-  stroke: 6,
-  labelSize: { layer: 22, language: 20 },
-  radius: HERO_RADIUS,
-  nodes: {
-    web: { at: { col: 1, row: 1 }, label: "ne" },
-    mobile: { at: { col: 1, row: 4 }, label: "ne" },
-    api: { at: { col: 4, row: 4 }, label: "ne" },
-    data: { at: { col: 9, row: 4 }, label: "e" },
-    erp: { at: { col: 12, row: 1 }, label: "ne" },
-    terminal: { at: { col: 12, row: 6 } },
-    kotlin: { at: { col: 2, row: 6 }, label: "s" },
-    go: { at: { col: 6, row: 5 }, label: "e" },
-    python: { at: { col: 6, row: 7 }, label: "e" },
-  },
-  routes: {
-    "web-api": [{ col: 4, row: 1 }],
-    "mobile-api": [],
-    "api-data": [],
-    "data-erp": [{ col: 9, row: 1 }],
-    "erp-terminal": [],
-    "mobile-kotlin": [{ col: 1, row: 6 }],
-    "api-go": [{ col: 4, row: 5 }],
-    "api-python": [{ col: 4, row: 7 }],
-  },
-  actions: { direction: "column" },
-};
+const medium: DiagramLayout = { ...narrow, id: "medium" };
+const wide: DiagramLayout = { ...narrow, id: "wide" };
 
-/** Desktop (>= 1280px): the full staircase across the 20-cell frame. */
-const wide: DiagramLayout = {
-  id: "wide",
-  cols: 20,
-  rows: 8,
-  unit: 60,
-  stroke: 6,
-  labelSize: { layer: 22, language: 18 },
-  radius: HERO_RADIUS,
-  nodes: {
-    web: { at: { col: 1, row: 1 }, label: "ne" },
-    mobile: { at: { col: 1, row: 4 }, label: "ne" },
-    api: { at: { col: 5, row: 4 }, label: "ne" },
-    data: { at: { col: 11, row: 4 }, label: "e" },
-    erp: { at: { col: 15, row: 1 }, label: "ne" },
-    terminal: { at: { col: 15, row: 6 }, label: "e" },
-    kotlin: { at: { col: 3, row: 6 }, label: "s" },
-    go: { at: { col: 7, row: 5 }, label: "e" },
-    python: { at: { col: 7, row: 7 }, label: "e" },
-  },
-  routes: {
-    "web-api": [{ col: 5, row: 1 }],
-    "mobile-api": [],
-    "api-data": [],
-    "data-erp": [{ col: 11, row: 1 }],
-    "erp-terminal": [],
-    "mobile-kotlin": [{ col: 1, row: 6 }],
-    "api-go": [{ col: 5, row: 5 }],
-    "api-python": [{ col: 5, row: 7 }],
-  },
-  actions: { direction: "column" },
-};
-
-/**
- * Scroll sequence, phones and tablets: the phone hero's own drawing (same node
- * positions, order and routes), shown as a scaled inset beside the layer
- * readout. Strokes, nodes and mono labels are drawn larger in user units so
- * they stay legible at that scale: the inset is about half the user-unit size
- * on a phone (16 rows in min(16rem, 30svh)), so 23-unit labels render near
- * 11 CSS px and 1.6-cell hit targets near 25 CSS px.
- */
+/** Scroll sequence, phones and tablets: compact mono labels with enlarged hit targets. */
 const strip: DiagramLayout = {
   ...narrow,
   id: "strip",
-  stroke: 7,
-  labelSize: { layer: 23, language: 23 },
-  radius: { layer: 0.36, language: 0.27, terminal: 0.32 },
+  stroke: 6,
+  labelSize: { layer: 23, language: 20 },
+  radius: { layer: 0.36, language: 0.24, terminal: 0.32 },
   monoLabels: true,
-  // Lifted clear of the node beside API (data) at these label sizes.
   labelLift: 0.42,
-  hitSize: 1.6,
-  nodes: {
-    ...narrow.nodes,
-    // At strip label sizes KOTLIN's label goes into the open cells on its left, and
-    // API's label rises, so neither crowds the other or the DATA node.
-    kotlin: { ...narrow.nodes.kotlin, label: "w" },
-    api: { ...narrow.nodes.api, labelLift: 0.6 },
-    // GO and PYTHON sit one row apart: each hit target takes its own side of the gap.
-    go: { ...narrow.nodes.go, hitShift: -0.3 },
-    python: { ...narrow.nodes.python, hitShift: 0.3 },
-  },
-  actions: undefined,
+  hitSize: 1.4,
 };
 
-/**
- * Scroll sequence, desktop: the same portrait drawing scaled up to fill the
- * stage's left column (the landscape staircase would only fill a strip of
- * it). Strokes, nodes and labels are heavier than the hero's.
- */
+/** Scroll sequence, desktop: fills the left column cleanly at full legibility. */
 const stage: DiagramLayout = {
   ...narrow,
   id: "stage",
-  unit: 60,
-  stroke: 9,
-  labelSize: { layer: 24, language: 20 },
-  radius: { layer: 0.4, language: 0.28, terminal: 0.32 },
-  actions: undefined,
+  unit: 52,
+  stroke: 7,
+  labelSize: { layer: 26, language: 22 },
+  radius: { layer: 0.38, language: 0.24, terminal: 0.32 },
 };
 
 export const diagramLayouts: Record<DiagramLayoutId, DiagramLayout> = { narrow, medium, wide, strip, stage };

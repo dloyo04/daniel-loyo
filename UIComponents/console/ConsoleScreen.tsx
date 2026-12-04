@@ -566,18 +566,23 @@ export const ConsoleScreen = ({
   const typing = Number.isFinite(revealed);
   const typer = createTyper(revealed);
 
+  const visibleTabs = useMemo(
+    () => CONSOLE_TAB_IDS.filter((tab) => tab !== "proyectos" || content.tabs.proyectos.length > 0),
+    [content.tabs.proyectos.length],
+  );
+
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const index = CONSOLE_TAB_IDS.indexOf(activeTab);
-    const last = CONSOLE_TAB_IDS.length - 1;
+    const index = visibleTabs.indexOf(activeTab);
+    const last = visibleTabs.length - 1;
     const next =
-      event.key === "ArrowRight" ? (index + 1) % CONSOLE_TAB_IDS.length
-      : event.key === "ArrowLeft" ? (index - 1 + CONSOLE_TAB_IDS.length) % CONSOLE_TAB_IDS.length
+      event.key === "ArrowRight" ? (index + 1) % visibleTabs.length
+      : event.key === "ArrowLeft" ? (index - 1 + visibleTabs.length) % visibleTabs.length
       : event.key === "Home" ? 0
       : event.key === "End" ? last
       : -1;
     if (next < 0) return;
     event.preventDefault();
-    const nextTab = CONSOLE_TAB_IDS[next];
+    const nextTab = visibleTabs[next];
     onTabChange(nextTab);
     tablistRef.current?.querySelector<HTMLElement>(`[data-tab="${nextTab}"]`)?.focus();
   };
@@ -603,7 +608,7 @@ export const ConsoleScreen = ({
             className={styles.tabs}
             onKeyDown={handleTabKeyDown}
           >
-            {CONSOLE_TAB_IDS.map((tab, index) => {
+            {visibleTabs.map((tab, index) => {
               const selected = tab === activeTab;
               return (
                 <span key={tab} className={styles.tabSlot}>

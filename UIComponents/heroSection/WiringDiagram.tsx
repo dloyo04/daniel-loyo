@@ -97,7 +97,8 @@ const toPath = (points: GridPoint[], unit: number) =>
     .map((point, index) => `${index === 0 ? "M" : "L"}${point.col * unit} ${point.row * unit}`)
     .join(" ");
 
-const nodeRadius = (node: DiagramNode, layout: DiagramLayout) => layout.radius[node.kind] * layout.unit;
+const nodeRadius = (node: DiagramNode, layout: DiagramLayout) =>
+  layout.radius[node.kind] * (node.radiusScale ?? 1) * layout.unit;
 
 interface NodeMarkProps {
   node: DiagramNode;

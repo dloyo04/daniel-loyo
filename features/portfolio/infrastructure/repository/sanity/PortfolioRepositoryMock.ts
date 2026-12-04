@@ -4,66 +4,112 @@ import { Project, SocialLink, Bio, Presentation, WorkExperience } from '../../..
 import type { Locale } from '../../../domain/locale';
 
 
-export const mockProjects: Project[] = [
-  {
-    id: 'proj-1',
-    period: 'Enero 2025 - Febrero 2025',
-    title: 'Mercadito Ecommerce',
-    description: 'Catálogo de e-commerce con estado global, filtros de búsqueda y un carrito lateral que se actualiza sin recargar la página.',
-    imageUrl: '/images/mercadito.png',
-    projectUrl: 'https://ecommercewithreact-a20oe9y99-dloyo04s-projects.vercel.app/',
-    tags: [
-      { name: 'React' },
-      { name: 'TypeScript' },
-      { name: 'Zustand' },
-      { name: 'TailwindCSS' },
-    ],
-    layers: ['web'],
-  },
-  {
-    id: 'proj-2',
-    period: '2020 - 2022',
-    title: 'Avoshop Ecommerce',
-    description: 'El mismo sitio que estás viendo ahora, enfocado en animaciones y una experiencia de usuario fluida.',
-    imageUrl: '/images/avoShop.png',
-    projectUrl: 'https://avocado-shop-b6mouuox0-dloyo04s-projects.vercel.app/',
-    tags: [
-      { name: 'Next.js', },
-      { name: 'Framer Motion', },
-    ],
-    layers: ['web'],
-  },
-];
+export const mockProjects: Project[] = [];
 
 export const mockWorkExperience: WorkExperience[] = [
   {
     id: 'work-1',
-    period: 'Octubre 2025 - Actualidad',
+    period: 'Marzo 2026 - Actualidad',
+    title: 'Ingeniero de Desarrollo de Software (Full Stack / Mobile Developer)',
+    company: 'Intelix Synergy',
+    description:
+      'Participo en el ecosistema comercial mayorista (AFV — Automatización de Fuerza de Ventas, ~250K usuarios activos, +100K vendedores y +500K clientes): una app móvil offline-first usada en campo para catálogo, pedidos, cobranzas, retenciones, rutas GPS e impresión térmica Bluetooth, sincronizada bidireccionalmente con Softland ERP. Trabajo en la migración progresiva (Strangler Pattern) del motor de sincronización SmartDataSynchronizer desde Java 8 a Kotlin Multiplatform (KMP) con Ktor, SQLDelight, SQLite y patrón Outbox; en módulos nativos iOS en Swift (Dynamic Island); en microservicios y ETLs en AWS (Lambdas en Node.js, Python y Go, AWS Glue, S3, EventBridge y alertas de reposición); y en las consolas web de administración de roles, permisos y auditoría.',
+    summary:
+      'App móvil AFV offline-first (~250K usuarios) sincronizada con Softland ERP. Migración a Kotlin KMP (Ktor, SQLDelight, SQLite), iOS en Swift, microservicios AWS (Lambdas, Glue, S3 en Go/Python/JS) y consolas web.',
+    imageUrl: '/images/intelix.png',
+    tags: [
+      { name: 'Kotlin' },
+      { name: 'Ktor' },
+      { name: 'KMP' },
+      { name: 'SQLDelight' },
+      { name: 'SQLite' },
+      { name: 'Offline-First' },
+      { name: 'Swift' },
+      { name: 'Go' },
+      { name: 'Python' },
+      { name: 'JavaScript' },
+      { name: 'AWS' },
+      { name: 'Lambdas' },
+      { name: 'Glue' },
+      { name: 'S3' },
+      { name: 'Microservicios' },
+      { name: 'Softland ERP' },
+      { name: 'React.js' },
+    ],
+    layers: ['web', 'mobile', 'api', 'aws', 'data', 'erp'],
+  },
+  {
+    id: 'work-2',
+    period: 'Diciembre 2025 - Marzo 2026',
+    title: 'Desarrollador Full Stack & Especialista en Automatización con IA',
+    company: 'Agencia de Marketing y Ventas',
+    description:
+      'Participé en el diseño y despliegue en producción (Docker) de una plataforma de entrenamiento de equipos de ventas con arquitectura "Split-Brain" en n8n: dos agentes coordinados con LLMs, AI harnesses, RAG y Qdrant donde uno simula clientes reales en escenarios comerciales y otro audita la conversación y genera reportes automáticos de desempeño. Además construí bots autónomos en NestJS que sincronizan y publican contenido automáticamente desde Google Drive hacia la API de Threads vía cron jobs, junto a utilidades en TypeScript para conversión masiva de multimedia en Telegram.',
+    summary:
+      'Plataforma de entrenamiento comercial con IA ("Split-Brain" en n8n, Docker, LLMs, RAG y Qdrant) que simula clientes y audita llamadas, más bots autónomos en NestJS (Drive a Threads) y herramientas en Telegram.',
+    imageUrl: '/images/agencia-ia.png',
+    tags: [
+      { name: 'NestJS' },
+      { name: 'JavaScript' },
+      { name: 'TypeScript' },
+      { name: 'n8n' },
+      { name: 'Docker' },
+      { name: 'RAG' },
+      { name: 'Qdrant' },
+      { name: 'LLMs' },
+    ],
+    layers: ['api', 'data'],
+  },
+  {
+    id: 'work-3',
+    period: 'Octubre 2025 - Diciembre 2025',
     title: 'Desarrollador Full Stack',
     company: 'Tiendas Daka',
-    description: 'Desarrollador Full Stack responsable y encargado del proyecto de gestión y automatización de gastos e importación de mercancías marítimas internacionales. Responsable de la arquitectura y desarrollo integral (end-to-end) de una aplicación para la gestión de gastos nacionales y logística de importaciones. Desarrollo completo del Backend con NestJS incluyendo API REST, lógica de negocio, modelado de base de datos relacional con TypeORM, gestión de datos maestros y sistema de trazabilidad y auditoría de punta a punta. Construcción y mantenimiento de la interfaz de usuario (UI/UX) con Vue.js para la administración en una interfaz de dashboard. Integración con SAP para sincronización de facturas de anticipos y pagos, automatizando procesos internos y mejorando el control de la gestión naviera.',
-    // Screen-length copy for the console, condensed from the description above.
-    summary: 'Responsable end-to-end de una app de gastos nacionales e importaciones marítimas. API REST con NestJS y TypeORM, dashboard en Vue.js e integración con SAP de facturas y pagos.',
+    description:
+      'Construí de punta a punta una aplicación corporativa interna para centralizar y automatizar el control de gastos nacionales, compras internacionales y tracking logístico de envíos marítimos. La plataforma combina una API REST en NestJS con TypeScript, TypeORM y PostgreSQL (datos maestros, trazabilidad y auditoría), un dashboard administrativo en Vue.js y una capa de integración directa con SAP ERP para sincronizar facturas de anticipos, pagos y operaciones de importación.',
+    summary:
+      'Aplicación corporativa de control de gastos nacionales, compras internacionales y tracking marítimo: API en NestJS + TypeORM + PostgreSQL, dashboard en Vue.js e integración con SAP ERP.',
     imageUrl: '/images/tiendas-daka.png',
     tags: [
       { name: 'NestJS' },
+      { name: 'JavaScript' },
       { name: 'Vue.js' },
       { name: 'TypeORM' },
       { name: 'PostgreSQL' },
-      { name: 'SAP Integration' },
+      { name: 'SAP ERP' },
       { name: 'TypeScript' },
     ],
-    // From the CV: Vue.js admin dashboard, NestJS API, TypeORM data model, SAP integration.
     layers: ['web', 'api', 'data', 'erp'],
+  },
+  {
+    id: 'work-4',
+    period: 'Mayo 2025 - Agosto 2025',
+    title: 'Desarrollador Full Stack',
+    company: 'Zyncross',
+    description:
+      'Participé en el desarrollo de una plataforma E-commerce de alto rendimiento para una compañía de software en Argentina, enfocada en escalabilidad y renderizado SSR con Next.js y Material UI. Construí el backend y el sistema completo de autenticación (login y sesiones) aplicando Clean Architecture, TypeScript estricto y modelado relacional con Prisma.',
+    summary:
+      'Plataforma E-commerce de alto rendimiento (Next.js SSR y Material UI): desarrollo del backend y sistema de autenticación con Clean Architecture, TypeScript estricto y Prisma.',
+    imageUrl: '/images/zyncross.png',
+    tags: [
+      { name: 'Next.js' },
+      { name: 'React.js' },
+      { name: 'JavaScript' },
+      { name: 'TypeScript' },
+      { name: 'Prisma' },
+      { name: 'Material UI' },
+      { name: 'Clean Architecture' },
+    ],
+    layers: ['web', 'api', 'data'],
   },
 ];
 
-// Full stack positioning from PRODUCT.md and the CV: only confirmed facts.
+// Full stack positioning from the owner's CV.
 export const mockBio: Bio = {
-  heading: "Un poco sobre mí",
+  heading: "Perfil profesional",
   paragraphs: [
-    "Soy desarrollador full stack en Valencia, Venezuela, y construyo productos de punta a punta.",
-    "Frontends con React, Next.js y Vue.js, APIs REST con NestJS, datos con Prisma y TypeORM, integración con SAP y apps móviles con Flutter.",
+    "Desarrollador Full Stack en Carabobo, Venezuela, con experiencia en sistemas de alta disponibilidad, microservicios en AWS, páginas web y aplicaciones multiplataforma.",
+    "Especializado en integridad y sincronización de datos, arquitectura limpia, integraciones ERP (SAP y Softland) y automatizaciones con IA.",
   ]
 };
 
@@ -84,31 +130,48 @@ export const mockPresentation: Presentation = {
  * English versions of the mock records: only the translatable text, keyed by
  * record id; ids, URLs, images and tags are shared with the Spanish records.
  */
-const englishProjectText: Record<string, Pick<Project, 'period' | 'description'>> = {
-  'proj-1': {
-    period: 'January 2025 - February 2025',
-    description: 'E-commerce catalog with global state, search filters and a cart sidebar that updates without reloading the page.',
-  },
-  'proj-2': {
-    period: '2020 - 2022',
-    description: 'The same site you are looking at now, focused on animations and a smooth user experience.',
-  },
-};
+const englishProjectText: Record<string, Pick<Project, 'period' | 'description'>> = {};
 
 const englishWorkText: Record<string, Pick<WorkExperience, 'period' | 'title' | 'description' | 'summary'>> = {
   'work-1': {
-    period: 'October 2025 - Present',
+    period: 'March 2026 - Present',
+    title: 'Software Development Engineer (Full Stack / Mobile Developer)',
+    description:
+      'Work across the wholesale field-sales ecosystem (AFV — Sales Force Automation, ~250K active users, +100K sales reps and +500K clients): an offline-first mobile app used in the field for product catalogs, orders, collections, tax withholdings, GPS routes and Bluetooth thermal printing, synced bidirectionally with Softland ERP. Contribute to the Strangler-Pattern migration of SmartDataSynchronizer from Java 8 to Kotlin Multiplatform (KMP) with Ktor, SQLDelight, SQLite and Outbox; native iOS modules in Swift (Dynamic Island); AWS serverless microservices and ETLs (Node.js, Python and Go Lambdas, AWS Glue, S3, EventBridge and replenishment alerts); and web admin consoles for roles, permissions and auditing.',
+    summary:
+      'Offline-first AFV field-sales app (~250K users) synced with Softland ERP. Migration to Kotlin KMP (Ktor, SQLDelight, SQLite), native iOS in Swift, AWS microservices (Lambdas, Glue, S3 in Go/Python/JS) and web consoles.',
+  },
+  'work-2': {
+    period: 'December 2025 - March 2026',
+    title: 'Full Stack Developer & AI Automation Specialist',
+    description:
+      'Designed and deployed to production (Docker) a sales training platform with a "Split-Brain" architecture in n8n: two coordinated agents using LLMs, AI harnesses, RAG and Qdrant where one simulates real buyers and the other audits conversations with automated performance reports. Also built autonomous NestJS bots that sync and publish content from Google Drive to the Threads API via cron jobs, plus TypeScript utilities for bulk media conversion on Telegram.',
+    summary:
+      'AI sales training platform ("Split-Brain" in n8n, Docker, LLMs, RAG and Qdrant) simulating buyers and auditing calls, plus autonomous NestJS bots (Drive to Threads) and Telegram media tools.',
+  },
+  'work-3': {
+    period: 'October 2025 - December 2025',
     title: 'Full Stack Developer',
-    description: 'Full Stack Developer responsible for and in charge of the project for managing and automating expenses and international maritime goods imports. Responsible for the architecture and end-to-end development of an application for national expense management and import logistics. Complete backend development with NestJS, including the REST API, business logic, relational database modeling with TypeORM, master data management and an end-to-end traceability and audit system. Building and maintaining the user interface (UI/UX) with Vue.js for administration in a dashboard interface. Integration with SAP to synchronize advance invoices and payments, automating internal processes and improving control of shipping management.',
-    summary: 'End-to-end owner of an app for national expenses and maritime imports. REST API with NestJS and TypeORM, a Vue.js dashboard and SAP integration for invoices and payments.',
+    description:
+      'Built end-to-end an internal corporate application to centralize and automate national expense control, international purchasing and maritime shipment tracking. Combines a NestJS REST API with TypeScript, TypeORM and PostgreSQL (master data, traceability and audit trails), a Vue.js admin dashboard, and direct SAP ERP integration to sync advance invoices, payments and import logistics.',
+    summary:
+      'Corporate app for national expenses, international purchasing and maritime tracking: NestJS + TypeORM + PostgreSQL API, Vue.js admin dashboard and SAP ERP integration.',
+  },
+  'work-4': {
+    period: 'May 2025 - August 2025',
+    title: 'Full Stack Developer',
+    description:
+      'Contributed to a high-performance E-commerce platform for an Argentine software company focused on scalability and Next.js SSR with Material UI. Built the backend and full authentication system (login and sessions) using Clean Architecture, strict TypeScript and Prisma.',
+    summary:
+      'High-performance E-commerce platform (Next.js SSR and Material UI): backend and authentication system built with Clean Architecture, strict TypeScript and Prisma.',
   },
 };
 
 const englishBio: Bio = {
-  heading: 'A little about me',
+  heading: 'Professional profile',
   paragraphs: [
-    'I am a full stack developer based in Valencia, Venezuela, and I build products end to end.',
-    'React, Next.js and Vue.js frontends, NestJS REST APIs, Prisma and TypeORM data, SAP integration and Flutter mobile apps.',
+    'Full Stack Developer based in Carabobo, Venezuela, experienced in high-availability systems, AWS microservices, web applications and cross-platform apps.',
+    'Specialized in data integrity and synchronization, clean architecture, ERP integrations (SAP and Softland) and AI automations.',
   ],
 };
 

@@ -103,9 +103,9 @@ export const ContactForm = ({ locale, strings, onCancel }: ContactFormProps) => 
   }, [state, onCancel, reset, strings]);
 
   return (
-    <form action={formAction}>
+    <form action={formAction} style={{ height: '100%' }}>
       <input type="hidden" name="locale" value={locale} />
-      <VStack gap="5" align="stretch">
+      <VStack height="full" gap="5" align="stretch">
         <Field.Root invalid={!!clientErrors.email || !!state.errors?.email}>
           <Field.Label textStyle="label">{strings.email}</Field.Label>
           <Input {...register('email')} type="email" autoComplete="email" css={fieldStyles} />
@@ -122,7 +122,7 @@ export const ContactForm = ({ locale, strings, onCancel }: ContactFormProps) => 
           </Field.ErrorText>
         </Field.Root>
 
-        <HStack justify={onCancel ? "space-between" : "flex-end"} gap="3" flexWrap="wrap">
+        <HStack marginTop="auto" justify={onCancel ? "space-between" : "flex-end"} gap="3" flexWrap="wrap">
           {onCancel && <SignalButton onClick={onCancel}>{strings.cancel}</SignalButton>}
           <SubmitButton label={strings.submit} />
         </HStack>

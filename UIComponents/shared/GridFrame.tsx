@@ -10,7 +10,7 @@ export const GridFrame = (props: BoxProps) => {
     <Box
       width="var(--frame-width)"
       maxWidth="full"
-      marginInlineStart="var(--frame-offset)"
+      marginInline="auto"
       {...props}
     />
   );

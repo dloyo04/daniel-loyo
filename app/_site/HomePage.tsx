@@ -56,7 +56,6 @@ export async function HomePage({ locale }: { locale: Locale }) {
           contactHref={CONTACT_HREF}
           cvHref={CV_HREF}
           strings={dict.hero}
-          diagramLabels={dict.diagram}
           newTabLabel={newTab}
         />
         <CircuitSequence

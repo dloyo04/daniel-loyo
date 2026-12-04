@@ -48,15 +48,21 @@ export const ContactSection = ({ socialLinks, cvHref, number, id, locale, string
     <Box as="section" id={id} aria-labelledby={`${id}-title`} paddingBlock="cell" scrollMarginTop="cell">
       <GridFrame>
         <Panel accent p={{ base: '5', md: 'cell' }}>
-          <Grid templateColumns={{ base: '1fr', lg: 'repeat(2, minmax(0, 1fr))' }} gap={{ base: '8', lg: 'cell' }}>
-            <Box display="grid" alignContent="start" gap="6">
-              <Box display="flex" alignItems="center" gap="3">
-                <TerminalJack />
-                <SectionHeader id={`${id}-title`} number={number} label={strings.title} />
+          <Grid
+            templateColumns={{ base: '1fr', lg: 'repeat(2, minmax(0, 1fr))' }}
+            alignItems="stretch"
+            gap={{ base: '8', lg: 'cell' }}
+          >
+            <Box display="flex" flexDirection="column" justifyContent="space-between" gap="6">
+              <Box display="grid" gap="4">
+                <Box display="flex" alignItems="center" gap="3">
+                  <TerminalJack />
+                  <SectionHeader id={`${id}-title`} number={number} label={strings.title} />
+                </Box>
+                <Text textStyle="body" fontSize="md" maxWidth="40ch">
+                  {strings.intro}
+                </Text>
               </Box>
-              <Text textStyle="body" fontSize="md" maxWidth="40ch">
-                {strings.intro}
-              </Text>
               <List.Root listStyleType="none" display="grid" borderTopWidth="1px" borderColor="ink">
                 {channels.map((link) => (
                   <List.Item
@@ -101,7 +107,7 @@ export const ContactSection = ({ socialLinks, cvHref, number, id, locale, string
               </List.Root>
             </Box>
 
-            <Box>
+            <Box display="flex" flexDirection="column">
               <ContactForm locale={locale} strings={strings.form} />
             </Box>
           </Grid>

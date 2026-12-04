@@ -6,7 +6,7 @@ export interface Tag {
  * Layers of the full stack that a role or project can touch, in the order the
  * site draws them: web front end, mobile, API and cloud, data, ERP.
  */
-export const LAYER_IDS = ['web', 'mobile', 'api', 'data', 'erp'] as const;
+export const LAYER_IDS = ['web', 'mobile', 'api', 'aws', 'data', 'erp'] as const;
 
 export type LayerId = (typeof LAYER_IDS)[number];
 

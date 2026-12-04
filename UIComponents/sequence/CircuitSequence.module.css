@@ -15,7 +15,7 @@
   --stage-height: 100svh;
   --step-length: 50svh;
   /* Height of the phone and tablet circuit inset (the phone hero's drawing, scaled). */
-  --strip-height: min(16rem, 30svh);
+  --strip-height: min(14rem, 26svh);
   position: relative;
   display: grid;
 }
@@ -53,6 +53,8 @@
 
 .bar {
   grid-area: bar;
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -108,10 +110,12 @@
 
 .console {
   grid-area: console;
+  position: relative;
+  z-index: 1;
   align-self: center;
   justify-self: center;
   /* As wide as the stage height allows once the bar, the gaps and the inset are placed. */
-  width: min(100vw - 16px, calc((var(--stage-height) - 5.75rem - var(--strip-height)) / 1.45));
+  width: min(100vw - 16px, calc((var(--stage-height) - 5.5rem - var(--strip-height)) / 1.32));
 }
 
 /* The inset at left, the readout listed beside it, both on the bottom line. */
@@ -167,21 +171,22 @@
   }
 
   .console {
-    width: min(calc(var(--grid-cell) * 12), calc((var(--stage-height) - 21.5rem) / 1.12));
+    width: min(calc(var(--grid-cell) * 14), calc((var(--stage-height) - 19rem) / 1.08));
   }
 
 }
 
-/* Desktop: diagram column at left, console column at right. */
+/* Desktop: diagram column at left, wider console column flush right with clearance below bar. */
 @media screen and (min-width: 62em) {
   .frame {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
       "bar bar"
       "diagram console";
-    row-gap: 0;
-    padding-block: 8px 24px;
+    row-gap: 16px;
+    column-gap: 16px;
+    padding-block: 12px 20px;
   }
 
   .bar {
@@ -190,18 +195,17 @@
   }
 
   /*
-   * The portrait drawing fills the left column: as tall as the stage allows
-   * under the bar and the readout, never wider than the column (10 x 16 cells).
+   * The portrait drawing (15 x 22 cells) fills the left column cleanly.
    */
   .diagram {
     --diagram-height: min(
       calc(var(--stage-height) - var(--grid-cell) * 2.6),
-      calc(var(--frame-width) / 2 * 1.6)
+      calc(var(--frame-width) * 0.45 * 1.47)
     );
-    --diagram-width: calc(var(--diagram-height) * 0.625);
+    --diagram-width: calc(var(--diagram-height) * 0.682);
     align-self: center;
     grid-template-columns: var(--diagram-width);
-    row-gap: 12px;
+    row-gap: 10px;
   }
 
   .diagram svg[data-layout="stage"] {
@@ -213,7 +217,7 @@
   .readout {
     flex-direction: row;
     flex-wrap: wrap;
-    padding-inline-start: calc(var(--diagram-width) / 10);
+    padding-inline-start: calc(var(--diagram-width) / 14);
   }
 
   .readoutSeparator {
@@ -221,7 +225,9 @@
   }
 
   .console {
-    width: min(100%, calc((var(--stage-height) - var(--grid-cell) * 2) / 1.12));
+    justify-self: end;
+    width: min(100%, calc((var(--stage-height) - var(--grid-cell) * 2.6) / 1.12));
+    max-height: calc(var(--stage-height) - var(--grid-cell) * 2.4);
   }
 }
 

@@ -8,14 +8,29 @@ import { PROFILE_NODE_ID, projectNodeId, roleNodeId, type ConsoleContent, type C
  * The node's title, readouts and copy come from the UI dictionary.
  */
 const STACK_TAGS: Record<StackNodeId, string[]> = {
-  web: ["Vue.js", "Next.js", "React", "TypeScript"],
-  mobile: ["iOS", "Kotlin", "Flutter", "Dart"],
-  api: ["AWS", "NestJS", "TypeScript", "Go", "Python"],
-  data: ["SQL", "PostgreSQL", "TypeORM", "Prisma"],
-  erp: ["SAP", "Softland"],
-  kotlin: ["Kotlin"],
-  go: ["Go", "AWS"],
-  python: ["Python", "AWS"],
+  web: ["React.js", "Next.js", "Vue.js", "TypeScript", "Tailwind"],
+  react: ["React.js", "SPA", "TypeScript"],
+  nextjs: ["Next.js", "SSR", "App Router", "TypeScript"],
+  mobile: ["Kotlin", "KMP", "Ktor", "SQLDelight", "SQLite", "Swift", "Offline-First"],
+  kotlin: ["Kotlin", "Coroutines", "Android", "Multiplatform"],
+  ktor: ["Ktor Client", "HTTP/gzip", "Contract Tests"],
+  kmp: ["Kotlin Multiplatform", "Android", "iOS", "Desktop", "Web"],
+  sqldelight: ["SQLDelight", "Type-Safe SQL", "Outbox"],
+  sqlite: ["SQLite", "Local Persistence", "Bidirectional Sync"],
+  offline: ["Offline-First", "Outbox", "WorkManager", "BGTaskScheduler"],
+  api: ["NestJS", "Go", "Python", "JavaScript", "Clean Architecture"],
+  go: ["Go", "Serverless", "Clean Architecture", "EventBridge"],
+  python: ["Python", "AWS Glue", "ETLs", "Lambda"],
+  javascript: ["JavaScript", "TypeScript", "Node.js", "NestJS"],
+  aws: ["AWS Lambda", "AWS Glue", "S3", "SAM", "EventBridge"],
+  lambdas: ["AWS Lambda", "SAM", "Node.js", "Python", "Go"],
+  glue: ["AWS Glue", "Python", "ETL Pipelines"],
+  s3: ["Amazon S3", "Artifacts", "Data Staging"],
+  microservices: ["Microservices", "Event-Driven", "Serverless"],
+  data: ["PostgreSQL", "MySQL", "SQLite", "Stored Procedures", "TypeORM", "Prisma"],
+  erp: ["SAP ERP", "Softland ERP", "Bidirectional Sync"],
+  sap: ["SAP ERP", "Invoices", "Logistics", "Payments"],
+  softland: ["Softland ERP", "AFV Sync", "Stored Procedures"],
 };
 
 const toStackNodes = (copy: ConsoleStrings["stack"]): Record<StackNodeId, ConsoleEntry> => {
@@ -25,7 +40,7 @@ const toStackNodes = (copy: ConsoleStrings["stack"]): Record<StackNodeId, Consol
   ) as Record<StackNodeId, ConsoleEntry>;
 };
 
-const STACK_INDEX: DiagramNodeId[] = ["web", "mobile", "api", "data", "erp"];
+const STACK_INDEX: DiagramNodeId[] = ["web", "mobile", "api", "aws", "data", "erp"];
 
 export interface ConsoleSourceData {
   presentation: Presentation;

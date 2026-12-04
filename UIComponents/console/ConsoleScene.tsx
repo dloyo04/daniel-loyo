@@ -2,6 +2,7 @@
 
 import { ContactShadows, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useTheme } from "next-themes";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { MathUtils, PlaneGeometry, Vector3, type Camera, type Group, type PerspectiveCamera } from "three";
 import { system } from "@/theme";
@@ -17,10 +18,10 @@ const token = (path: string) => String(system.token(`colors.schematic.${path}`))
  */
 const BODY = { w: 1, h: 1.24, d: 0.6 };
 const FRONT_Z = BODY.d / 2;
-const SCREEN = { w: 0.8, h: 0.64, y: 0.19, bulge: 0.022 };
+const SCREEN = { w: 0.88, h: 0.704, y: 0.19, bulge: 0.022 };
 const SCREEN_Z = FRONT_Z + 0.018;
 /** The HTML screen is a touch smaller than the glass, so a dark rim shows around it. */
-const HTML_SCREEN = { w: 0.776, h: 0.776 / CONSOLE_SCREEN_ASPECT, z: SCREEN_Z + SCREEN.bulge };
+const HTML_SCREEN = { w: 0.856, h: 0.856 / CONSOLE_SCREEN_ASPECT, z: SCREEN_Z + SCREEN.bulge };
 
 const FOV = 28;
 /** Below this canvas width (phones) the case faces forward and fills the width. */
@@ -42,16 +43,16 @@ const useFraming = (onScreenWidth: (width: number) => void) => {
     // Whole case plus its shadow; phones face the visitor and fit by width.
     // Wide screens: the canvas overhangs the stage by 8% at the bottom (see the
     // CSS), so the fit height and target grow to keep the case where it was.
-    const fitW = compact ? 1.16 : 1.4;
-    const fitH = compact ? 1.42 : 1.64;
+    const fitW = compact ? 1.06 : 1.24;
+    const fitH = compact ? 1.32 : 1.46;
     const fit = Math.max(fitH / (2 * tanHalf), fitW / (2 * tanHalf * aspect));
-    const targetY = compact ? -0.06 : -0.1;
+    const targetY = compact ? -0.04 : -0.08;
     const screenDistance = fit - SCREEN_Z;
     const pxPerUnit = size.height / (2 * tanHalf * screenDistance);
     return {
       targetY,
       cameraZ: SCREEN_Z + screenDistance,
-      screenWidth: Math.round(MathUtils.clamp(HTML_SCREEN.w * pxPerUnit, 240, 640)),
+      screenWidth: Math.round(MathUtils.clamp(HTML_SCREEN.w * pxPerUnit, 260, 760)),
       restYaw: compact ? REST_YAW.compact : REST_YAW.wide,
     };
   }, [size.width, size.height]);
@@ -155,17 +156,23 @@ const ConsoleModel = ({ screenRef, yaw, kick, reducedMotion, onReady }: ConsoleM
   const reported = useRef(false);
   const invalidate = useThree((state) => state.invalidate);
   const screenGeometry = useScreenGeometry();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const colors = useMemo(
     () => ({
-      enamel: token("enamel.base"),
-      shade: token("enamel.shade"),
-      deep: token("enamel.deep"),
+      enamel: token(isDark ? "dark.enamelBase" : "enamel.base"),
+      shade: token(isDark ? "dark.enamelShade" : "enamel.shade"),
+      deep: token(isDark ? "dark.enamelDeep" : "enamel.deep"),
       slot: token("slot"),
       glass: token("screen"),
       led: token("amber"),
     }),
-    [],
+    [isDark],
   );
+
+  useEffect(() => {
+    invalidate();
+  }, [isDark, invalidate]);
 
   useEffect(() => () => screenGeometry.dispose(), [screenGeometry]);
 
@@ -239,10 +246,10 @@ const ConsoleModel = ({ screenRef, yaw, kick, reducedMotion, onReady }: ConsoleM
       </RoundedBox>
 
       {/* Screen bezel: shade plate, a deep inner edge that reads as the recess, then the glass. */}
-      <RoundedBox args={[0.88, 0.72, 0.03]} radius={0.028} smoothness={3} position={[0, SCREEN.y, FRONT_Z + 0.001]}>
+      <RoundedBox args={[0.95, 0.77, 0.03]} radius={0.028} smoothness={3} position={[0, SCREEN.y, FRONT_Z + 0.001]}>
         <meshStandardMaterial color={colors.shade} roughness={0.66} />
       </RoundedBox>
-      <RoundedBox args={[0.83, 0.67, 0.032]} radius={0.02} smoothness={3} position={[0, SCREEN.y, FRONT_Z + 0.002]}>
+      <RoundedBox args={[0.905, 0.725, 0.032]} radius={0.02} smoothness={3} position={[0, SCREEN.y, FRONT_Z + 0.002]}>
         <meshStandardMaterial color={colors.deep} roughness={0.7} />
       </RoundedBox>
       <mesh geometry={screenGeometry} position={[0, SCREEN.y, SCREEN_Z]}>

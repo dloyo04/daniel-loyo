@@ -14,7 +14,6 @@ export function Provider(props: { children: React.ReactNode }) {
         <MotionConfig reducedMotion="user">
           <ColorModeProvider
             attribute="class"
-            forcedTheme="light"
             defaultTheme="light"
             enableSystem={false}
             {...props}

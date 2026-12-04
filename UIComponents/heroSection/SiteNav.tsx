@@ -3,6 +3,7 @@ import type { Locale } from "@/features/portfolio/domain/locale";
 import type { NavStrings } from "../i18n";
 import { GridFrame } from "../shared/GridFrame";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 /** Device-style serial code shown after the name, purely decorative. */
 const SERIAL_CODE = "MOD-DL-01";
@@ -46,7 +47,8 @@ export const SiteNav = ({ name, contactHref, homeHref, locale, strings }: SiteNa
             {` // ${SERIAL_CODE}`}
           </Box>
         </Link>
-        <Box as="nav" aria-label={strings.label} display="flex" alignItems="center" columnGap={{ base: "3", md: "6" }}>
+        <Box as="nav" aria-label={strings.label} display="flex" alignItems="center" columnGap={{ base: "3", md: "5" }}>
+          <ThemeSwitch label={strings.themeLabel} lightLabel={strings.themeLight} darkLabel={strings.themeDark} />
           <LanguageSwitch locale={locale} label={strings.languageLabel} />
           <Link href={contactHref} {...navLinkStyles}>
             {strings.contact}

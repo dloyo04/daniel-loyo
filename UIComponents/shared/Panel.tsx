@@ -13,7 +13,7 @@ export interface PanelProps extends BoxProps {
 
 const BRACKET_SIZE = "14px";
 const BRACKET_STROKE = "2px";
-const BRACKET_OFFSET = "-3px";
+const BRACKET_OFFSET = "-1px";
 
 const corners: BoxProps[] = [
   { top: BRACKET_OFFSET, left: BRACKET_OFFSET, borderTopWidth: BRACKET_STROKE, borderLeftWidth: BRACKET_STROKE },

@@ -30,7 +30,6 @@ const config = defineConfig({
       "@media screen and (min-width: 80em)": { "--frame-cols": "20" },
     },
     html: {
-      colorScheme: "light",
       scrollbarColor: "{colors.ink} {colors.ground}",
       caretColor: "{colors.accent}",
     },
@@ -89,6 +88,18 @@ const config = defineConfig({
             deep: { value: "#BDB299" },
           },
           slot: { value: "#2B2720" },
+          dark: {
+            paper: { value: "#121315" },
+            ink: { value: "#F0EDE6" },
+            hazard: { value: "#FF4A50" },
+            hazardText: { value: "#FF6B70" },
+            muted: { value: "#A6ABB0" },
+            rule: { value: "#52575E" },
+            grid: { value: "rgba(240, 237, 230, 0.08)" },
+            enamelBase: { value: "#2A2C30" },
+            enamelShade: { value: "#1F2125" },
+            enamelDeep: { value: "#141619" },
+          },
         },
       },
       fonts: {
@@ -104,18 +115,18 @@ const config = defineConfig({
 
     semanticTokens: {
       colors: {
-        // World tokens
-        ground: { value: "{colors.schematic.paper}" },
-        ink: { value: "{colors.schematic.ink}" },
-        accent: { value: "{colors.schematic.hazard}" },
-        accentText: { value: "{colors.schematic.hazardText}" },
+        // World tokens (light paper default, dark graphite supported)
+        ground: { value: { _light: "{colors.schematic.paper}", _dark: "{colors.schematic.dark.paper}" } },
+        ink: { value: { _light: "{colors.schematic.ink}", _dark: "{colors.schematic.dark.ink}" } },
+        accent: { value: { _light: "{colors.schematic.hazard}", _dark: "{colors.schematic.dark.hazard}" } },
+        accentText: { value: { _light: "{colors.schematic.hazardText}", _dark: "{colors.schematic.dark.hazardText}" } },
         signal: {
           amber: { value: "{colors.schematic.amber}" },
           cobalt: { value: "{colors.schematic.cobalt}" },
         },
-        rule: { value: "{colors.schematic.steel.500}" },
-        grid: { value: "rgba(94, 98, 102, 0.16)" },
-        muted: { value: "{colors.schematic.steel.800}" },
+        rule: { value: { _light: "{colors.schematic.steel.500}", _dark: "{colors.schematic.dark.rule}" } },
+        grid: { value: { _light: "rgba(94, 98, 102, 0.16)", _dark: "{colors.schematic.dark.grid}" } },
+        muted: { value: { _light: "{colors.schematic.steel.800}", _dark: "{colors.schematic.dark.muted}" } },
         crt: {
           phosphor: { value: "{colors.schematic.phosphor}" },
           phosphorDim: { value: "{colors.schematic.phosphorDim}" },
@@ -123,9 +134,9 @@ const config = defineConfig({
           screen: { value: "{colors.schematic.screen}" },
         },
         console: {
-          enamel: { value: "{colors.schematic.enamel.base}" },
-          shade: { value: "{colors.schematic.enamel.shade}" },
-          deep: { value: "{colors.schematic.enamel.deep}" },
+          enamel: { value: { _light: "{colors.schematic.enamel.base}", _dark: "{colors.schematic.dark.enamelBase}" } },
+          shade: { value: { _light: "{colors.schematic.enamel.shade}", _dark: "{colors.schematic.dark.enamelShade}" } },
+          deep: { value: { _light: "{colors.schematic.enamel.deep}", _dark: "{colors.schematic.dark.enamelDeep}" } },
           slot: { value: "{colors.schematic.slot}" },
         },
 

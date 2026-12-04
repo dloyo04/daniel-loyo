@@ -32,26 +32,52 @@ export interface SequenceStep {
 }
 
 /** Stack layers in the order the current visits them. */
-const LAYER_ORDER = ["web", "mobile", "api", "data", "erp"] as const satisfies readonly LayerId[];
+const LAYER_ORDER = ["web", "mobile", "api", "aws", "data", "erp"] as const satisfies readonly LayerId[];
 
-/** Language sub-nodes light with their parent layer. */
+/** Sub-nodes light with their parent layer. */
 const SUB_NODES: Partial<Record<DiagramNodeId, DiagramNodeId[]>> = {
-  mobile: ["kotlin"],
-  api: ["go", "python"],
+  web: ["react", "nextjs"],
+  mobile: ["kotlin", "ktor", "kmp", "sqldelight", "sqlite", "offline"],
+  api: ["go", "python", "javascript"],
+  aws: ["lambdas", "glue", "s3", "microservices"],
+  erp: ["sap", "softland"],
 };
 
 /** The main current, sources to terminal. */
-const MAIN_PATH: DiagramEdgeId[] = ["web-api", "mobile-api", "api-data", "data-erp", "erp-terminal"];
+const MAIN_PATH: DiagramEdgeId[] = ["web-api", "mobile-api", "api-aws", "aws-data", "data-erp", "erp-terminal"];
 
 /**
- * A role or project lights a language sub-node only when its own tags name
- * that language and its declared layers include the sub-node's parent.
+ * A role or project lights a sub-node only when its own tags name that
+ * technology and its declared layers include the sub-node's parent.
  */
 const LANGUAGE_TAGS: Record<string, DiagramNodeId> = {
+  react: "react",
+  "react.js": "react",
+  "next.js": "nextjs",
+  nextjs: "nextjs",
   kotlin: "kotlin",
+  ktor: "ktor",
+  kmp: "kmp",
+  "kotlin kmp": "kmp",
+  sqldelight: "sqldelight",
+  sqlite: "sqlite",
+  "offline-first": "offline",
   go: "go",
   golang: "go",
   python: "python",
+  javascript: "javascript",
+  typescript: "javascript",
+  lambdas: "lambdas",
+  lambda: "lambdas",
+  "aws glue": "glue",
+  glue: "glue",
+  s3: "s3",
+  microservices: "microservices",
+  microservicios: "microservices",
+  sap: "sap",
+  "sap erp": "sap",
+  softland: "softland",
+  "softland erp": "softland",
 };
 
 const nodeOrder = (id: DiagramNodeId) => diagramNodes.findIndex((node) => node.id === id);
