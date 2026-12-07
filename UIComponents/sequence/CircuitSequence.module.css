@@ -112,10 +112,11 @@
   grid-area: console;
   position: relative;
   z-index: 1;
-  align-self: center;
+  align-self: stretch;
   justify-self: center;
-  /* As wide as the stage height allows once the bar, the gaps and the inset are placed. */
-  width: min(100vw - 16px, calc((var(--stage-height) - 5.5rem - var(--strip-height)) / 1.32));
+  width: min(100vw - 16px, calc((var(--stage-height) - 5.5rem - var(--strip-height)) / 1.35));
+  max-height: calc(var(--stage-height) - 5.5rem - var(--strip-height));
+  min-height: 0;
 }
 
 /* The inset at left, the readout listed beside it, both on the bottom line. */
@@ -172,7 +173,10 @@
   }
 
   .console {
-    width: min(calc(var(--grid-cell) * 14), calc((var(--stage-height) - 19rem) / 1.08));
+    width: 100%;
+    height: 100%;
+    max-width: calc(var(--grid-cell) * 14);
+    max-height: calc(var(--stage-height) - 19rem);
   }
 
 }
@@ -227,9 +231,12 @@
   }
 
   .console {
-    justify-self: end;
-    width: min(100%, calc((var(--stage-height) - var(--grid-cell) * 2.6) / 1.12));
-    max-height: calc(var(--stage-height) - var(--grid-cell) * 2.4);
+    justify-self: stretch;
+    align-self: stretch;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: calc(var(--stage-height) - var(--grid-cell) * 2.2);
   }
 }
 
