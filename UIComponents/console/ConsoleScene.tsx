@@ -40,19 +40,19 @@ const useFraming = (onScreenWidth: (width: number) => void) => {
     const aspect = size.width / Math.max(1, size.height);
     const tanHalf = Math.tan(MathUtils.degToRad(FOV / 2));
     const compact = size.width < COMPACT_WIDTH;
-    // Whole case plus its shadow; phones face the visitor and fit by width.
-    // Wide screens: the canvas overhangs the stage by 8% at the bottom (see the
-    // CSS), so the fit height and target grow to keep the case where it was.
-    const fitW = compact ? 1.06 : 1.24;
-    const fitH = compact ? 1.32 : 1.46;
-    const fit = Math.max(fitH / (2 * tanHalf), fitW / (2 * tanHalf * aspect));
-    const targetY = compact ? -0.04 : -0.08;
-    const screenDistance = fit - SCREEN_Z;
+    // Frame against the front face (FRONT_Z) so perspective foreshortening never
+    // clips the top bezel, bottom plinth or turned sides at any aspect ratio.
+    const fitW = compact ? 1.18 : 1.34;
+    const fitH = compact ? 1.42 : 1.48;
+    const frontDistance = Math.max(fitH / (2 * tanHalf), fitW / (2 * tanHalf * aspect));
+    const targetY = -0.02;
+    const cameraZ = FRONT_Z + frontDistance;
+    const screenDistance = cameraZ - SCREEN_Z;
     const pxPerUnit = size.height / (2 * tanHalf * screenDistance);
     return {
       targetY,
-      cameraZ: SCREEN_Z + screenDistance,
-      screenWidth: Math.round(MathUtils.clamp(HTML_SCREEN.w * pxPerUnit, 260, 760)),
+      cameraZ,
+      screenWidth: Math.round(MathUtils.clamp(HTML_SCREEN.w * pxPerUnit, 240, 760)),
       restYaw: compact ? REST_YAW.compact : REST_YAW.wide,
     };
   }, [size.width, size.height]);
