@@ -1,7 +1,6 @@
-import { WorkExperience } from "../../domain";
+import { Locale, WorkExperience } from "../../domain";
 import { portfolioRepository } from "../../infrastructure/singleton/portfolioRepository";
 
-export const getAllWorkExperienceUseCase = async (): Promise<WorkExperience[]> => {
-    return portfolioRepository.getAllWorkExperience();
+export const getAllWorkExperienceUseCase = async (locale: Locale): Promise<WorkExperience[]> => {
+    return portfolioRepository.getAllWorkExperience(locale);
 };
-

@@ -29,3 +29,9 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Tooling artifacts
+.gemini/
+
+# Third-party reference images (not redistributable)
+.impeccable/reference/

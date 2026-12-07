@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-23T15:00:50Z",
+  "title": "Design System: Daniel Loyo",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Lab Paper",
+        "tonalRamp": [
+          "#2e291f",
+          "#544b36",
+          "#7c6d4b",
+          "#a49060",
+          "#b8aa8a",
+          "#cdc5b2",
+          "#e2ded5",
+          "#f4f3f0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Drafting Ink",
+        "tonalRamp": [
+          "#262626",
+          "#454545",
+          "#636363",
+          "#828282",
+          "#a1a1a1",
+          "#bfbfbf",
+          "#dbdbdb",
+          "#f2f2f2"
+        ]
+      },
+      "hazard": {
+        "role": "primary",
+        "displayName": "Hazard Red",
+        "tonalRamp": [
+          "#3b1213",
+          "#6f1b1e",
+          "#a91e23",
+          "#e22229",
+          "#e16065",
+          "#e5999c",
+          "#eec9ca",
+          "#f8eced"
+        ]
+      },
+      "hazard-text": {
+        "role": "primary",
+        "displayName": "Hazard Text Red",
+        "tonalRamp": [
+          "#3a1214",
+          "#6e1c1f",
+          "#a72025",
+          "#e0252c",
+          "#e06267",
+          "#e59a9d",
+          "#eec9cb",
+          "#f8eded"
+        ]
+      },
+      "signal-amber": {
+        "role": "secondary",
+        "displayName": "Signal Amber",
+        "tonalRamp": [
+          "#40300c",
+          "#7b590e",
+          "#bd850a",
+          "#feb006",
+          "#f4c04d",
+          "#f1d28e",
+          "#f3e4c3",
+          "#faf5eb"
+        ]
+      },
+      "signal-cobalt": {
+        "role": "secondary",
+        "displayName": "Signal Cobalt",
+        "tonalRamp": [
+          "#131d3a",
+          "#1c316e",
+          "#2043a7",
+          "#2555df",
+          "#6283df",
+          "#9aade4",
+          "#c9d3ed",
+          "#edf0f8"
+        ]
+      },
+      "steel-rule": {
+        "role": "neutral",
+        "displayName": "Steel Rule",
+        "tonalRamp": [
+          "#252627",
+          "#424547",
+          "#5f6368",
+          "#7c8288",
+          "#9da1a4",
+          "#bdbfc1",
+          "#dadbdc",
+          "#f2f2f3"
+        ]
+      },
+      "steel-muted": {
+        "role": "neutral",
+        "displayName": "Steel Muted",
+        "tonalRamp": [
+          "#252628",
+          "#424547",
+          "#5f6368",
+          "#7c8288",
+          "#9da1a5",
+          "#bdbfc2",
+          "#dadbdc",
+          "#f2f2f3"
+        ]
+      },
+      "grid-line": {
+        "role": "neutral",
+        "displayName": "Grid Line",
+        "tonalRamp": [
+          "#252627",
+          "#434547",
+          "#606367",
+          "#7d8287",
+          "#9da1a4",
+          "#bdbfc1",
+          "#dadbdc",
+          "#f2f2f3"
+        ],
+        "canonical": "rgba(94, 98, 102, 0.16)"
+      },
+      "phosphor": {
+        "role": "tertiary",
+        "displayName": "Amber Phosphor",
+        "tonalRamp": [
+          "#40300c",
+          "#7b5a0e",
+          "#bd860a",
+          "#feb106",
+          "#f4c04d",
+          "#f1d28e",
+          "#f3e4c3",
+          "#faf5eb"
+        ]
+      },
+      "phosphor-soft": {
+        "role": "tertiary",
+        "displayName": "Soft Phosphor",
+        "tonalRamp": [
+          "#3b2d12",
+          "#70531a",
+          "#aa7b1d",
+          "#e3a321",
+          "#e2b75f",
+          "#e6cc98",
+          "#eee2c8",
+          "#f8f4ec"
+        ]
+      },
+      "phosphor-dim": {
+        "role": "tertiary",
+        "displayName": "Dim Phosphor",
+        "tonalRamp": [
+          "#40300c",
+          "#7b5a0e",
+          "#bd860a",
+          "#feb106",
+          "#f4c04d",
+          "#f1d28e",
+          "#f3e4c3",
+          "#faf5eb"
+        ]
+      },
+      "crt-screen": {
+        "role": "tertiary",
+        "displayName": "CRT Black",
+        "tonalRamp": [
+          "#2d291f",
+          "#544a36",
+          "#7c6c4b",
+          "#a48d60",
+          "#b7a88a",
+          "#cdc4b2",
+          "#e2ddd5",
+          "#f4f3f0"
+        ]
+      },
+      "enamel": {
+        "role": "tertiary",
+        "displayName": "Console Enamel",
+        "tonalRamp": [
+          "#2f2a1e",
+          "#574d33",
+          "#817146",
+          "#ab9459",
+          "#bcad85",
+          "#d0c6af",
+          "#e3dfd3",
+          "#f5f3f0"
+        ]
+      },
+      "enamel-shade": {
+        "role": "tertiary",
+        "displayName": "Enamel Shade",
+        "tonalRamp": [
+          "#2e291f",
+          "#544c36",
+          "#7d6e4a",
+          "#a5915f",
+          "#b8ab89",
+          "#cdc5b1",
+          "#e2ded5",
+          "#f4f3f0"
+        ]
+      },
+      "enamel-deep": {
+        "role": "tertiary",
+        "displayName": "Enamel Deep",
+        "tonalRamp": [
+          "#2c2821",
+          "#514939",
+          "#776b50",
+          "#9d8c68",
+          "#b3a88f",
+          "#cac3b5",
+          "#e0ddd6",
+          "#f4f3f1"
+        ]
+      },
+      "slot": {
+        "role": "tertiary",
+        "displayName": "Slot Brown",
+        "tonalRamp": [
+          "#2a2722",
+          "#4d473d",
+          "#716756",
+          "#948770",
+          "#ada494",
+          "#c6c1b8",
+          "#dfdcd8",
+          "#f3f3f1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero name only; sized in grid cells (1.15 / 1.45 / 1.6 cells), uppercase."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Large display headings and the red hero subtitle in the display face."
+      },
+      "title": {
+        "displayName": "Section Title",
+        "purpose": "Numbered section headers ('01 PERFIL'), mono tracked caps; 0.875rem on phones, 1rem from tablet."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running copy and input text in Satoshi; 1rem at max 40ch in the contact panel."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav, buttons, field labels, footer links and serial codes; muted variant 0.12em in Steel Muted."
+      },
+      "terminal": {
+        "displayName": "Terminal",
+        "purpose": "Console screen text, sized to the screen container, amber phosphor on CRT Black."
+      }
+    },
+    "shadows": [
+      {
+        "name": "chassis-cast",
+        "value": "inset 0 -3px 0 #D6CDB6, 0 18px 28px -16px color-mix(in srgb, #111111 45%, transparent)",
+        "purpose": "The CRT console body only."
+      },
+      {
+        "name": "screen-recess",
+        "value": "inset 0 3px 6px color-mix(in srgb, #BDB299 80%, transparent)",
+        "purpose": "Bezel around the CRT glass."
+      },
+      {
+        "name": "phosphor-glow",
+        "value": "0 0 0.3em color-mix(in srgb, #FFB000 32%, transparent)",
+        "purpose": "Text-shadow on screen text; 0.6em box-shadow on the active tab. Black screen only, never on paper."
+      }
+    ],
+    "motion": [
+      {
+        "name": "signal-switch",
+        "value": "steps(1, end)",
+        "purpose": "Buttons, nodes and hovers switch state in one step."
+      },
+      {
+        "name": "current-slot",
+        "value": "160ms steps(6, end)",
+        "purpose": "Current dash advancing along one connector (stroke-dashoffset)."
+      },
+      {
+        "name": "console-turn",
+        "value": "240ms steps(4, end)",
+        "purpose": "Console yaw toward the visitor, quantised to 4 steps; starts only once the current reaches the node."
+      },
+      {
+        "name": "power-on",
+        "value": "420ms steps(12, end)",
+        "purpose": "CRT power-on with the turn; only scale and opacity move. Cancelled if a new step arrives."
+      },
+      {
+        "name": "quick-type",
+        "value": "<= 420ms",
+        "purpose": "After the first reveal, only the title and meta line type in; body and chips then show at once. Typing in flight is cancelled on interruption."
+      },
+      {
+        "name": "signal-blink",
+        "value": "1s steps(1, end) infinite",
+        "purpose": "Loading block inside a busy button."
+      },
+      {
+        "name": "crt-flicker",
+        "value": "7s steps(1, end) infinite",
+        "purpose": "Slow screen flicker."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All animation and transition durations under prefers-reduced-motion; states switch instantly."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "base",
+        "value": "0"
+      },
+      {
+        "name": "md",
+        "value": "48em"
+      },
+      {
+        "name": "lg",
+        "value": "62em"
+      },
+      {
+        "name": "xl",
+        "value": "80em"
+      }
+    ],
+    "fontRoles": [
+      {
+        "name": "Heading",
+        "token": "fonts.heading",
+        "value": "Michroma (--font-display)",
+        "purpose": "Display and headline type, diagram layer labels."
+      },
+      {
+        "name": "Body",
+        "token": "fonts.body",
+        "value": "Satoshi variable (--font-satoshi)",
+        "purpose": "Running copy and input text."
+      },
+      {
+        "name": "Mono",
+        "token": "fonts.mono",
+        "value": "Share Tech Mono (--font-mono)",
+        "purpose": "Labels, buttons, section titles, serial codes, terminal screen."
+      }
+    ],
+    "radiusExceptions": [
+      {
+        "name": "console-silhouette",
+        "value": "7% / 5.6% chassis, 5% / 6% screen",
+        "purpose": "Moulded CRT object only."
+      },
+      {
+        "name": "console-slot",
+        "value": "1px",
+        "purpose": "Floppy slot on the console face (RetroConsole.module.css .slot); console-scoped, never on the sheet."
+      }
+    ],
+    "grid": [
+      {
+        "name": "grid-cell",
+        "value": "32px / 40px (md) / 60px (lg)",
+        "purpose": "Visible page grid and layout unit."
+      },
+      {
+        "name": "frame-cols",
+        "value": "10 / 16 (md) / 20 (xl)",
+        "purpose": "Width of the grid-snapped content frame in cells."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Signal Button",
+      "kind": "button",
+      "refersTo": "button-signal",
+      "description": "Outlined ink rectangle that fills solid on hover, focus and active; the only button.",
+      "html": "<button class=\"ds-btn-signal\"><span>CONTACTO</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-signal{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:8px 20px;border:1.5px solid #111111;border-radius:0;background:transparent;color:#111111;font-family:'Share Tech Mono',ui-monospace,monospace;font-size:0.875rem;letter-spacing:0.18em;text-transform:uppercase;line-height:1;cursor:pointer}.ds-btn-signal:hover,.ds-btn-signal:active{background:#111111;color:#F2EFE8}.ds-btn-signal:focus-visible{background:#111111;color:#F2EFE8;outline:2px solid #E3242B;outline-offset:3px}"
+    },
+    {
+      "name": "Signal Button (disabled)",
+      "kind": "button",
+      "refersTo": "button-signal-disabled",
+      "description": "Dashed muted rule while unavailable.",
+      "html": "<button class=\"ds-btn-signal-off\" disabled><span>ENVIAR</span></button>",
+      "css": ".ds-btn-signal-off{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:1.5px dashed #4F5357;border-radius:0;background:transparent;color:#4F5357;font-family:'Share Tech Mono',ui-monospace,monospace;font-size:0.875rem;letter-spacing:0.18em;text-transform:uppercase;cursor:not-allowed}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Thin ink-ruled frame with corner brackets and a numbered header; red brackets mark the active panel.",
+      "html": "<section class=\"ds-panel ds-panel--active\"><i class=\"ds-br tl\"></i><i class=\"ds-br tr\"></i><i class=\"ds-br bl\"></i><i class=\"ds-br br\"></i><h2 class=\"ds-sh\"><span>02</span><span>CONTACTO</span></h2><p class=\"ds-body\">Write to me about a role or a project.</p></section>",
+      "css": ".ds-panel{position:relative;border:1px solid #111111;background:#F2EFE8;padding:24px;color:#111111}.ds-br{position:absolute;width:14px;height:14px;border:0 solid #111111}.ds-panel--active .ds-br{border-color:#E3242B}.ds-br.tl{top:-3px;left:-3px;border-top-width:2px;border-left-width:2px}.ds-br.tr{top:-3px;right:-3px;border-top-width:2px;border-right-width:2px}.ds-br.bl{bottom:-3px;left:-3px;border-bottom-width:2px;border-left-width:2px}.ds-br.br{bottom:-3px;right:-3px;border-bottom-width:2px;border-right-width:2px}.ds-sh{display:flex;gap:1em;margin:0 0 24px;font-family:'Share Tech Mono',ui-monospace,monospace;font-weight:400;font-size:1rem;letter-spacing:0.18em;text-transform:uppercase}.ds-sh span:first-child{color:#B3191F}.ds-body{margin:0;font-family:Satoshi,system-ui,sans-serif;font-size:1rem;line-height:1.7;max-width:40ch}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Square ink-ruled field with a mono label; focus turns the rule red with a red outline.",
+      "html": "<label class=\"ds-field\"><span>TU CORREO</span><input type=\"email\" placeholder=\"name@domain.com\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:8px}.ds-field span{font-family:'Share Tech Mono',ui-monospace,monospace;font-size:0.8125rem;letter-spacing:0.18em;text-transform:uppercase;color:#111111}.ds-field input{height:40px;padding:0 12px;border:1px solid #111111;border-radius:0;background:transparent;color:#111111;font-family:Satoshi,system-ui,sans-serif;font-size:1rem}.ds-field input::placeholder{color:#4F5357}.ds-field input:focus-visible{border-color:#E3242B;outline:2px solid #E3242B;outline-offset:2px}"
+    },
+    {
+      "name": "Site Nav",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "One grid row: name code with muted serial, language switch with an ink chip, contact link.",
+      "html": "<header class=\"ds-nav\"><a href=\"#\">DANIEL LOYO<span class=\"ds-serial\"> // MOD-DL-01</span></a><nav><a href=\"#\" class=\"ds-chip\" aria-current=\"page\">ES</a><span class=\"ds-sep\">/</span><a href=\"#\">EN</a><a href=\"#\">CONTACTO</a></nav></header>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 24px;font-family:'Share Tech Mono',ui-monospace,monospace;font-size:0.8125rem;letter-spacing:0.18em;text-transform:uppercase}.ds-nav nav{display:flex;align-items:center;gap:8px}.ds-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:#111111;text-decoration:none}.ds-nav a:hover{color:#B3191F}.ds-nav a:focus-visible{outline:2px solid #E3242B;outline-offset:3px}.ds-nav .ds-chip{min-height:auto;padding:2px 6px;border:1px solid #111111}.ds-serial,.ds-sep{color:#4F5357}"
+    },
+    {
+      "name": "Hazard Rule",
+      "kind": "custom",
+      "refersTo": "hazard",
+      "description": "The single full-width red rule with its warning-triangle node.",
+      "html": "<div class=\"ds-hazard\" aria-hidden=\"true\"><svg viewBox=\"0 0 32 28\" width=\"32\" height=\"28\"><path d=\"M16 2 L30 26 H2 Z\" fill=\"#F2EFE8\" stroke=\"#E3242B\" stroke-width=\"2.5\"/><rect x=\"14.75\" y=\"10\" width=\"2.5\" height=\"8.5\" fill=\"#E3242B\"/><rect x=\"14.75\" y=\"20.5\" width=\"2.5\" height=\"2.5\" fill=\"#E3242B\"/></svg></div>",
+      "css": ".ds-hazard{position:relative;height:28px;width:100%}.ds-hazard::before{content:'';position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);background:#E3242B}.ds-hazard svg{position:absolute;top:0;left:80%;transform:translateX(-50%)}"
+    },
+    {
+      "name": "Wiring Node",
+      "kind": "custom",
+      "refersTo": "signal-cobalt",
+      "description": "Orthogonal connector into a filled layer node and a ringed language node; unlit wires are Steel Rule.",
+      "html": "<svg class=\"ds-wire\" viewBox=\"0 0 240 100\" width=\"240\" height=\"100\"><path d=\"M20 20 H120 V80 H200\" fill=\"none\" stroke=\"#1F4FD8\" stroke-width=\"4\" stroke-linejoin=\"miter\" stroke-linecap=\"square\"/><path d=\"M20 20 V80 H80\" fill=\"none\" stroke=\"#8C9196\" stroke-width=\"4\" stroke-linecap=\"square\"/><circle cx=\"20\" cy=\"20\" r=\"12\" fill=\"#111111\"/><circle cx=\"200\" cy=\"80\" r=\"7\" fill=\"#F2EFE8\" stroke=\"#111111\" stroke-width=\"3\"/><text x=\"40\" y=\"14\">API · AWS</text></svg>",
+      "css": ".ds-wire text{font-family:Michroma,sans-serif;font-size:12px;letter-spacing:0.12em;fill:#111111}"
+    },
+    {
+      "name": "Terminal Tab",
+      "kind": "chip",
+      "refersTo": "terminal-tab-active",
+      "description": "Console screen tabs: active filled phosphor with black text and glow; others phosphor text.",
+      "html": "<div class=\"ds-crt\"><button class=\"ds-tab is-on\">PERFIL</button><button class=\"ds-tab\">STACK</button><button class=\"ds-tab\">LOG</button></div>",
+      "css": ".ds-crt{display:flex;gap:6px;padding:12px;background:#0E0C08;border-radius:5%/6%}.ds-tab{padding:2px 8px;border:1px solid transparent;border-radius:0;background:transparent;color:#FFB000;font-family:'Share Tech Mono',ui-monospace,monospace;font-size:13px;letter-spacing:0.08em;text-shadow:0 0 0.3em color-mix(in srgb,#FFB000 32%,transparent);cursor:pointer}.ds-tab:hover{border-color:#A87400}.ds-tab:focus-visible{outline:1px solid #FFB000;outline-offset:2px}.ds-tab.is-on{background:#FFB000;border-color:#FFB000;color:#0E0C08;text-shadow:none;box-shadow:0 0 0.6em color-mix(in srgb,#FFB000 32%,transparent)}"
+    },
+    {
+      "name": "Console Pager",
+      "kind": "custom",
+      "refersTo": "phosphor-soft",
+      "description": "Status row under a paginated record: page readout over a dim rule and a bracketed key to advance.",
+      "html": "<div class=\"ds-crt-pager\"><span class=\"ds-readout\">02 / 03</span><i class=\"ds-pager-rule\"></i><button class=\"ds-pagekey\">[MORE &#9656;]</button></div>",
+      "css": ".ds-crt-pager{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0E0C08;color:#D99A1A;font-family:'Share Tech Mono',ui-monospace,monospace;font-size:12px;letter-spacing:0.14em;text-transform:uppercase}.ds-pager-rule{flex:1;height:1px;background:#A87400}.ds-pagekey{padding:2px 6px;border:1px solid transparent;border-radius:0;background:transparent;color:#FFB000;font:inherit;letter-spacing:inherit;text-transform:uppercase;cursor:pointer;text-shadow:0 0 0.3em color-mix(in srgb,#FFB000 32%,transparent)}.ds-pagekey:hover{border-color:#A87400}.ds-pagekey:focus-visible{outline:1px solid #FFB000;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lab Schematic",
+    "overview": "The site is a technical drawing pinned to a light lab bench. Warm paper carries a faint, visible modular grid; flat black ink draws every frame, figure and letter; one hazard red rule crosses the page like the warning line on a control panel. The full stack is a wiring diagram: layers are round nodes, connectors are orthogonal lines, and current steps along them as the visitor scrolls. Everything snaps to the grid cell, including type sizes and block heights, so the page reads as one sheet rather than a stack of sections.\n\nThe single object with volume is a beige all-in-one CRT computer whose enamel is a shade warmer than the paper. It is the only place the world allows soft curves, a cast shadow, inset bevels, scanlines and phosphor glow, because those belong to the object, not to the sheet. Its screen is a dark amber terminal; everything around it stays light. The brand rule holds throughout: optimistic retrofuturism, sober voice, bold object, never dark or dystopian.\n\nDensity is sparse and measured. Copy is short, labels are monospaced tracked caps that read like serial codes, and motion is stepped and signal-like: things switch on, they never drift or ease.",
+    "keyCharacteristics": [
+      "Paper ground with a visible grid whose cell (32 / 40 / 60px) is the layout unit.",
+      "Ink-only frames with square corners and corner brackets.",
+      "One red accent family; amber and cobalt exist only as wire and node signals.",
+      "Wide squared display caps, monospaced tracked-caps labels, a quiet sans for running copy.",
+      "One volumetric object, the CRT console, with its own enamel and phosphor palette.",
+      "Stepped motion (`steps()` timing) everywhere; reduced motion switches states instantly."
+    ],
+    "rules": [
+      {
+        "name": "The One Hazard Rule",
+        "body": "Red is the only accent on paper. It marks the hero rule, the active panel, focus and section numbers; it is never a fill for a block or a button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signals Are Not Fields Rule",
+        "body": "Amber and cobalt appear only as strokes and node fills in the wiring diagram (and amber as the console lamp). No background, button, or text uses them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Small Red Rule",
+        "body": "Red text under 24px uses Hazard Text Red, never Hazard Red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tracked Caps Rule",
+        "body": "Display and label text is always uppercase and tracked (0.06em display, 0.12 to 0.18em labels). Only body copy is set in sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Grid-Sized Type Rule",
+        "body": "Hero type is sized in multiples of `--grid-cell`, not in fixed rem, so it fits the frame and lands on the grid at every breakpoint.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "Nothing on the paper casts a shadow, glows or carries a gradient. Volume, shadow and glow belong only to the console object.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do size and place blocks in whole `--grid-cell` units inside the grid frame so they land on the visible grid.",
+      "Do draw frames, nodes and type in Drafting Ink (#111111) on Lab Paper (#F2EFE8), with square corners.",
+      "Do keep red to the hazard rule, active-panel brackets, focus outlines and section numbers; use Hazard Text Red (#B3191F) for any red text under 24px.",
+      "Do time every state change with `steps()` (signal switching on), and make reduced motion switch states instantly.",
+      "Do keep labels, buttons and readouts in Share Tech Mono tracked caps (0.18em), and display text in Michroma tracked caps.",
+      "Do keep page controls at least 44px tall, and diagram node targets at least 24px square where the drawing is scaled down.",
+      "Do keep every circuit layout on the same nodes in the same order; only the drawing's shape changes per breakpoint."
+    ],
+    "donts": [
+      "Don't add shadows, glows, gradients or texture to anything on the paper; those belong only to the console object.",
+      "Don't round corners on the sheet; the console's moulded silhouette (including its 1px slot) is the only curve.",
+      "Don't use amber or cobalt as fills, backgrounds or text; they are wire and node signals.",
+      "Don't set Hazard Red (#E3242B) text under 24px, or Signal Amber or Dim Phosphor as text at all.",
+      "Don't use smooth easing curves or floating motion; nothing drifts or eases loosely.",
+      "Don't make the page dark: the only dark surface is the console's screen."
+    ]
+  }
+}

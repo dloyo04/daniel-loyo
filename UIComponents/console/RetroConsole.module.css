@@ -1,0 +1,620 @@
+/*
+ * Retro console styles. Colors and fonts come only from the Chakra theme's
+ * CSS variables (theme.ts), so the screen renders the same inside drei's
+ * separate React root, in the CSS fallback and on the server.
+ */
+
+/* ---------- Stage: shared box for the WebGL scene and the fallback ---------- */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1 / 1.45;
+}
+
+@media screen and (min-width: 48em) {
+  .stage {
+    aspect-ratio: 1 / 1.12;
+  }
+}
+
+/* The canvas only paints; the DOM screen on top takes the pointer. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Wide screens: tight overhang so the console aligns near the right edge without overlapping the top bar. */
+@media screen and (min-width: 48em) {
+  .canvas {
+    inset: 0 -4% -6%;
+  }
+}
+
+.canvas[data-ready="false"] {
+  visibility: hidden;
+}
+
+/* ---------- CSS fallback chassis (no WebGL, loading, server render) ---------- */
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1800px;
+}
+
+.chassis {
+  --enamel: var(--chakra-colors-console-enamel);
+  --shade: var(--chakra-colors-console-shade);
+  --deep: var(--chakra-colors-console-deep);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 94%;
+  max-width: 98%;
+  aspect-ratio: 1 / 1.24;
+  padding: 6% 6.5% 0;
+  border-radius: 7% / 5.6%;
+  background: var(--enamel);
+  box-shadow:
+    inset 0 -3px 0 var(--shade),
+    0 8px 18px -14px color-mix(in srgb, var(--chakra-colors-ink) 14%, transparent);
+  transform-style: preserve-3d;
+  /* Stepped, like the WebGL yaw: CONSOLE_TURN_MS / CONSOLE_TURN_STEPS in console.types.ts. */
+  transition: transform 240ms steps(4, end);
+}
+
+/* Right side of the case, seen while the console is turned. */
+.chassis::after {
+  content: "";
+  position: absolute;
+  top: 2%;
+  right: 0;
+  bottom: 0;
+  width: 36%;
+  border-radius: 0 7% 7% 0 / 0 5.6% 5.6% 0;
+  background: var(--shade);
+  /* Swings back from the right edge, away from the viewer. */
+  transform: rotateY(-90deg);
+  transform-origin: right center;
+}
+
+.bezel {
+  padding: 2.4%;
+  border-radius: 6% / 7.5%;
+  background: var(--shade);
+  box-shadow: inset 0 3px 6px color-mix(in srgb, var(--deep) 80%, transparent);
+}
+
+.screenSlot {
+  aspect-ratio: 5 / 4;
+}
+
+.lower {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10%;
+  padding: 4% 3%;
+}
+
+.grille {
+  display: grid;
+  gap: 5px;
+  width: 22%;
+}
+
+.grille span {
+  height: 2px;
+  background: var(--deep);
+}
+
+.drive {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 42%;
+}
+
+.slot {
+  flex: 1;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--chakra-colors-console-slot);
+  box-shadow: 0 1px 0 var(--shade);
+}
+
+.led {
+  width: 6px;
+  height: 6px;
+  background: var(--chakra-colors-signal-amber);
+}
+
+.foot {
+  height: 5%;
+  margin: 0 -11.1%;
+  border-top: 2px solid var(--deep);
+  border-radius: 0 0 7% 7% / 0 0 60% 60%;
+  background: var(--shade);
+}
+
+@media screen and (min-width: 48em) {
+  .chassis {
+    height: 96%;
+    transform: rotateY(-10deg);
+  }
+
+  .fallback[data-facing="true"] .chassis {
+    transform: none;
+  }
+}
+
+.fallback[data-reduced="true"] .chassis {
+  transform: none;
+  transition: none;
+}
+
+/* ---------- CRT screen ---------- */
+
+.screen {
+  --ph: var(--chakra-colors-crt-phosphor);
+  --ph-soft: var(--chakra-colors-crt-phosphor-soft);
+  --ph-dim: var(--chakra-colors-crt-phosphor-dim);
+  --scr: var(--chakra-colors-crt-screen);
+  --glow: color-mix(in srgb, var(--ph) 32%, transparent);
+  container-type: size;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 5% / 6%;
+  background: var(--scr);
+  color: var(--ph);
+  font-family: var(--chakra-fonts-mono);
+  text-align: left;
+}
+
+.screen ::selection {
+  background: var(--ph);
+  color: var(--scr);
+  text-shadow: none;
+}
+
+.flicker {
+  position: absolute;
+  inset: 0;
+}
+
+.screen[data-motion] .flicker {
+  animation: crt-flicker 7s steps(1, end) infinite;
+}
+
+.inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 4.5cqi 5.5cqi 4cqi;
+  font-size: clamp(13px, 3.6cqi, 17px);
+  line-height: 1.5;
+  text-shadow: 0 0 0.3em var(--glow);
+  transform-origin: 50% 50%;
+}
+
+/* Tab bar: tabs joined by phosphor rules, the active tab filled solid. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.3em;
+}
+
+.tabSlot {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+}
+
+.tabSlot:first-child {
+  flex-grow: 0;
+}
+
+.tabRule {
+  flex: 1 0 0.5em;
+  height: 1px;
+  background: var(--ph-dim);
+}
+
+.tab {
+  appearance: none;
+  margin: 0;
+  padding: 0.2em 0.45em;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ph);
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+
+.tab:hover {
+  border-color: var(--ph-dim);
+}
+
+/* Narrow screens: tighter, slightly smaller tabs so the bar stays on one line. */
+@container (max-width: 340px) {
+  .tabs {
+    font-size: 0.86em;
+  }
+
+  .tab {
+    padding-inline: 0.2em;
+    letter-spacing: 0;
+  }
+
+  .tabRule {
+    flex-basis: 0.3em;
+  }
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--ph);
+  background: var(--ph);
+  color: var(--scr);
+  text-shadow: none;
+  box-shadow: 0 0 0.6em var(--glow);
+}
+
+.tab:focus-visible,
+.link:focus-visible {
+  outline: 1px solid var(--ph);
+  outline-offset: 2px;
+}
+
+/*
+ * No inner scroll: a record longer than the screen is cut into pages between
+ * whole sentences (ConsoleScreen), turned with the pager key in the status
+ * line. The page scroll stays the only scroll.
+ */
+.panel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel:focus-visible {
+  outline: 1px dashed var(--ph-dim);
+  outline-offset: 3px;
+}
+
+/* Invisible copy of every block, laid out at the panel's width to find page breaks. */
+.measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.entry + .entry,
+.measureSeparated {
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 1px dashed var(--ph-dim);
+}
+
+.title {
+  margin: 0;
+  color: var(--ph);
+  font: inherit;
+  font-size: 1.1em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.meta {
+  margin: 0.25em 0 0;
+  color: var(--ph-soft);
+  font-size: 0.86em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.metaItem {
+  display: inline-block;
+  margin-right: 1.2em;
+}
+
+.body {
+  max-width: 62ch;
+  margin: 0.6em 0 0;
+  color: var(--ph-soft);
+}
+
+/*
+ * Measure only: a word of running copy. Inline padding grows its box over the
+ * line's half-leading without moving the text, so a measured page reaches the
+ * bottom of its last line.
+ */
+.measureWord {
+  padding-block: 0.2em;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin: 0.75em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 0 0.45em;
+  border: 1px solid var(--ph-dim);
+  color: var(--ph-soft);
+  font-size: 0.84em;
+  letter-spacing: 0.06em;
+}
+
+/* A chip's outline appears with its first typed character, never as an empty box. */
+.tag[data-typed="false"] {
+  border-color: transparent;
+}
+
+.links {
+  display: grid;
+  gap: 0.35em;
+  margin: 0.75em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  color: var(--ph);
+  letter-spacing: 0.1em;
+  text-decoration: underline;
+  text-decoration-color: var(--ph-dim);
+  text-transform: uppercase;
+  text-underline-offset: 0.25em;
+}
+
+.link:hover {
+  background: var(--ph);
+  color: var(--scr);
+  text-shadow: none;
+}
+
+.linkDetail {
+  margin-left: 0.9em;
+  color: var(--ph-soft);
+}
+
+/* Status line: always one line. The rule gives way first, then the tab label truncates. */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-width: 0;
+  margin: 0;
+  color: var(--ph-soft);
+  font-size: 0.8em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status > * {
+  flex-shrink: 0;
+}
+
+.status > .statusLabel {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status > .statusRule {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 1px;
+  background: var(--ph-dim);
+}
+
+/* Narrow screens: the serial gives its room to the pager readout and key. */
+@container (max-width: 340px) {
+  .statusSerial {
+    display: none;
+  }
+}
+
+.pageReadout {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pager key: a prominent terminal action key, filled solid on hover. */
+.pageKey {
+  position: relative;
+  appearance: none;
+  margin: 0;
+  padding: 0.25em 0.55em;
+  border: 1px solid var(--ph);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ph) 18%, transparent);
+  color: var(--ph);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+  text-shadow: inherit;
+  box-shadow: 0 0 0.55em var(--glow);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* A larger hit area than the glyphs. */
+.pageKey::before {
+  content: "";
+  position: absolute;
+  inset: -0.6em -0.3em;
+}
+
+.pageKey:hover {
+  background: var(--ph);
+  color: var(--scr);
+  text-shadow: none;
+}
+
+.pageKey:focus-visible {
+  outline: 1px solid var(--ph);
+  outline-offset: 2px;
+}
+
+.untyped {
+  opacity: 0;
+}
+
+.cursor,
+.cursorIdle {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  vertical-align: -0.15em;
+  background: var(--ph);
+  box-shadow: 0 0 0.4em var(--glow);
+}
+
+.cursorIdle {
+  margin-top: 0.6em;
+  animation: cursor-blink 1s steps(1, end) infinite;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    color-mix(in srgb, var(--scr) 40%, transparent) 2px 3px
+  );
+}
+
+.glass {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    transparent 58%,
+    color-mix(in srgb, var(--scr) 65%, transparent) 100%
+  );
+  box-shadow: inset 0 0 2.4em color-mix(in srgb, var(--scr) 90%, transparent);
+}
+
+.boot {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 4.5cqi 5.5cqi 4cqi;
+  background: var(--scr);
+  color: var(--ph);
+  font-size: clamp(13px, 3.6cqi, 17px);
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0 0.35em var(--glow);
+  cursor: pointer;
+}
+
+.bootLines {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: pre;
+}
+
+.boot .tab {
+  align-self: flex-end;
+}
+
+/* Reduced motion: no flicker loop, no cursor blink, no stepped turn (power-on and jolt are gated in script). */
+@media (prefers-reduced-motion: reduce) {
+  .screen .flicker,
+  .cursorIdle {
+    animation: none;
+  }
+
+  .chassis {
+    transition: none;
+  }
+}
+
+@keyframes crt-flicker {
+  0%,
+  46%,
+  48%,
+  80%,
+  82%,
+  100% {
+    opacity: 1;
+  }
+  47% {
+    opacity: 0.9;
+  }
+  81% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* DOM screen mapped onto the WebGL glass (see ConsoleScene). */
+.glScreen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: auto;
+}

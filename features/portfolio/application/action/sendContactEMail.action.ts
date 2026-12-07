@@ -1,7 +1,8 @@
 "use server";
 
-import { z } from "zod";
-import { sendContactEmail } from "../../infrastructure/repository/resend/EmailRepositoryResend";
+import { toLocale } from "../../domain/locale";
+import { EmailDeliveryError, sendContactEmail } from "../../infrastructure/repository/resend/EmailRepositoryResend";
+import { contactFormMessages, createContactSchema } from "./contactForm.schema";
 
 export interface FormState {
   status: 'idle' | 'success' | 'error';
@@ -12,16 +13,14 @@ export interface FormState {
   };
 }
 
-const contactSchema = z.object({
-  email: z.email({ message: 'Por favor, introduce un email válido.' }),
-  message: z.string().min(10, { message: 'El mensaje debe tener al menos 10 caracteres.' }),
-});
-
 export const sendContactFormAction = async (
   prevState: FormState,
   formData: FormData,
 ): Promise<FormState> => {
-  const validatedFields = contactSchema.safeParse({
+  // The form posts the page language, so every message comes back in it.
+  const locale = toLocale(formData.get('locale'));
+  const messages = contactFormMessages[locale];
+  const validatedFields = createContactSchema(locale).safeParse({
     email: formData.get('email'),
     message: formData.get('message'),
   });
@@ -29,7 +28,7 @@ export const sendContactFormAction = async (
   if (!validatedFields.success) {
     return {
       status: 'error',
-      message: 'Por favor, corrige los errores del formulario.',
+      message: messages.fixErrors,
       errors: validatedFields.error.flatten().fieldErrors,
     };
   }
@@ -39,13 +38,13 @@ export const sendContactFormAction = async (
 
     return {
       status: 'success',
-      message: '¡Gracias! Tu mensaje ha sido enviado.',
+      message: messages.sent,
     };
   } catch (e) {
-    const error = e as Error;
+    const reason = e instanceof EmailDeliveryError ? e.reason : 'send_failed';
     return {
       status: 'error',
-      message: error.message,
+      message: reason === 'not_configured' ? messages.notConfigured : messages.sendFailed,
     };
   }
 };

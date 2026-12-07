@@ -1,0 +1,343 @@
+/*
+ * Pinned scroll sequence. Lengths come from the page grid (`--grid-cell`,
+ * `--frame-*` in theme.ts) and colors from the Chakra theme's CSS variables.
+ *
+ * The track stacks two layers in one grid cell: the sticky stage on top and
+ * the list of step markers underneath, which gives the track its scroll
+ * length (one `--step-length` per step, plus one stage height to scroll out).
+ */
+
+.section {
+  position: relative;
+}
+
+.track {
+  --stage-height: 100svh;
+  --step-length: 50svh;
+  /* Height of the phone and tablet circuit inset (the phone hero's drawing, scaled). */
+  --strip-height: min(14rem, 26svh);
+  position: relative;
+  display: grid;
+}
+
+@media screen and (min-width: 62em) {
+  .track {
+    --step-length: 55svh;
+  }
+}
+
+/* ---------- Stage ---------- */
+
+.stage {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-self: start;
+  height: var(--stage-height);
+}
+
+/* Phones and tablets: indicator bar, console on top, circuit inset and readout below. */
+.frame {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "bar"
+    "console"
+    "diagram";
+  row-gap: 12px;
+  padding-block: 8px 16px;
+}
+
+.bar {
+  grid-area: bar;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Step buttons: square, from tablets up (touch visitors scroll). */
+.indicator .stepButton {
+  display: none;
+  width: 44px;
+  padding-inline: 0;
+}
+
+.position {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--chakra-fonts-mono);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--chakra-colors-ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small red numerals use the darker hazard text token (4.5:1 on paper and grid lines). */
+.positionNumber {
+  color: var(--chakra-colors-accent-text);
+}
+
+.positionTotal {
+  margin-inline-start: 0.5em;
+  color: var(--chakra-colors-muted);
+}
+
+.positionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-inline-start: 1em;
+}
+
+.console {
+  grid-area: console;
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  justify-self: center;
+  /* As wide as the stage height allows once the bar, the gaps and the inset are placed. */
+  width: min(100vw - 16px, calc((var(--stage-height) - 5.5rem - var(--strip-height)) / 1.32));
+}
+
+/* The inset at left, the readout listed beside it, both on the bottom line. */
+.diagram {
+  grid-area: diagram;
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content);
+  justify-content: center;
+  align-items: end;
+  column-gap: 20px;
+  min-width: 0;
+}
+
+.diagram > :first-child {
+  width: auto;
+}
+
+.diagram svg[data-layout="strip"] {
+  width: auto;
+  height: var(--strip-height);
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  column-gap: 0.6em;
+  margin: 0;
+  font-family: var(--chakra-fonts-mono);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chakra-colors-ink);
+}
+
+.readoutKey {
+  font-weight: 700;
+  color: var(--chakra-colors-ink);
+}
+
+/* A layer name never breaks inside itself ("ERP · SAP" stays whole). */
+.readoutItem {
+  white-space: nowrap;
+}
+
+/* Listed one per line beside the inset: no separators. */
+.readoutSeparator {
+  display: none;
+}
+
+@media screen and (min-width: 48em) {
+  .indicator .stepButton {
+    display: inline-flex;
+  }
+
+  .console {
+    width: min(calc(var(--grid-cell) * 14), calc((var(--stage-height) - 19rem) / 1.08));
+  }
+
+}
+
+/* Desktop: balanced two-column schematic (square 17x17 board left, large console flush right). */
+@media screen and (min-width: 62em) {
+  .frame {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "bar bar"
+      "diagram console";
+    row-gap: 16px;
+    column-gap: 20px;
+    padding-block: 12px 20px;
+  }
+
+  .bar {
+    min-height: var(--grid-cell);
+    padding-inline-start: var(--grid-cell);
+  }
+
+  /*
+   * The 17 x 17 board fills the full left column cleanly so every sub-node
+   * label renders large and legible.
+   */
+  .diagram {
+    --diagram-size: min(
+      calc(var(--stage-height) - var(--grid-cell) * 2.5),
+      calc(var(--frame-width) * 0.5)
+    );
+    align-self: center;
+    justify-self: center;
+    grid-template-columns: var(--diagram-size);
+    row-gap: 10px;
+  }
+
+  .diagram svg[data-layout="stage"] {
+    width: var(--diagram-size);
+    height: var(--diagram-size);
+  }
+
+  /* One line under the drawing, aligned with the board's left margin. */
+  .readout {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-inline-start: 0;
+  }
+
+  .readoutSeparator {
+    display: inline;
+  }
+
+  .console {
+    justify-self: end;
+    width: min(100%, calc((var(--stage-height) - var(--grid-cell) * 2.6) / 1.12));
+    max-height: calc(var(--stage-height) - var(--grid-cell) * 2.4);
+  }
+}
+
+/* ---------- Step markers ---------- */
+
+.steps {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0 0 calc(var(--stage-height) - var(--step-length));
+  list-style: none;
+  pointer-events: none;
+}
+
+.step {
+  height: var(--step-length);
+}
+
+/* Visually hidden while the stage runs; still real text for assistive technology and crawlers. */
+.article {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.articleTitle,
+.articleMeta,
+.articleBody,
+.articleTags {
+  margin: 0;
+}
+
+/* ---------- Without scripting: no stage, the steps as a plain list ---------- */
+
+@media (scripting: none) {
+  .track {
+    display: block;
+  }
+
+  .stage {
+    position: relative;
+    height: auto;
+    min-height: var(--stage-height);
+  }
+
+  .steps {
+    display: grid;
+    gap: 16px;
+    width: var(--frame-width);
+    max-width: 100%;
+    margin-inline-start: var(--frame-offset);
+    padding: var(--grid-cell) 0;
+    pointer-events: auto;
+  }
+
+  .step {
+    height: auto;
+  }
+
+  .article {
+    position: static;
+    display: grid;
+    gap: 8px;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    max-width: var(--frame-width);
+    margin-inline-start: var(--frame-offset);
+    padding: 20px;
+    border: 1px solid var(--chakra-colors-ink);
+    background: var(--chakra-colors-ground);
+  }
+
+  .steps .article {
+    margin-inline-start: 0;
+  }
+
+  .articleTitle {
+    font-family: var(--chakra-fonts-mono);
+    font-size: 0.875rem;
+    font-weight: normal;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .articleMeta,
+  .articleTags {
+    font-family: var(--chakra-fonts-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--chakra-colors-muted);
+  }
+
+  .articleBody {
+    max-width: 70ch;
+    line-height: 1.7;
+  }
+
+  .articleTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 0;
+    list-style: none;
+  }
+}

@@ -1,58 +1,70 @@
-"use client";
+import { Box, Link, Text, VisuallyHidden, type LinkProps } from '@chakra-ui/react';
+import { LuArrowUpRight } from 'react-icons/lu';
+import type { SocialLink } from '@/features/portfolio/domain/portfolio.types';
+import type { CommonStrings, FooterStrings } from '../i18n';
+import { GridFrame } from '../shared/GridFrame';
 
-import { SiteFooterProps } from '@/features/portfolio/domain';
-import { Text, HStack, IconButton, Link, Spacer } from '@chakra-ui/react';
-import { m } from 'framer-motion';
-import { FaGithub, FaLinkedin } from 'react-icons/fa';
-import { TbFileCv } from "react-icons/tb";
+const FOOTER_PLATFORMS: SocialLink['platform'][] = ['GitHub', 'LinkedIn', 'Curriculum'];
 
-const iconMap = {
-  GitHub: FaGithub,
-  LinkedIn: FaLinkedin,
-  Curriculum: TbFileCv,
+const footerLinkStyles: LinkProps = {
+  textStyle: 'label',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1.5',
+  minHeight: '44px',
+  color: 'ink',
+  textDecoration: 'none',
+  _hover: { color: 'accentText', textDecoration: 'none' },
+  _focusVisible: { outline: '2px solid', outlineColor: 'accent', outlineOffset: '3px' },
 };
 
-const MotionHStack = m(HStack);
+export interface SiteFooterProps {
+  /** Owner name for the copyright line. */
+  name: string;
+  socialLinks: SocialLink[];
+  /** Served CV; replaces a CMS curriculum link that has no real URL. */
+  cvHref: string;
+  strings: FooterStrings;
+  common: Pick<CommonStrings, 'platforms' | 'newTab'>;
+}
 
-export const SiteFooter = ({ socialLinks }: SiteFooterProps) => {
+/**
+ * Static footer at the end of the page, on the grid frame. A server
+ * component: the year is rendered once on the server, so it never differs
+ * between the server HTML and the client.
+ */
+export const SiteFooter = ({ name, socialLinks, cvHref, strings, common }: SiteFooterProps) => {
+  const year = new Date().getFullYear();
+  const links = socialLinks
+    .filter((link) => FOOTER_PLATFORMS.includes(link.platform))
+    .map((link) => ({ ...link, href: link.platform === 'Curriculum' ? cvHref : link.url }))
+    .filter((link) => link.href && link.href !== '#');
+
   return (
-    <MotionHStack
-      as="footer"
-      px={4}
-      pt={4}
-      gap={4}
-      position="fixed"
-      bottom={0}
-      width="100%"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.2, delay: 0.3 }} // Aparece después del contenido
-    >
-      <Text color="secondary" fontSize={{ base: "xs", md: "sm" }}>
-        © 2025 Daniel Loyo
-      </Text>
-
-      <Spacer />
-
-      {socialLinks.map((link) => {
-
-        if (link.platform === 'GitHub' || link.platform === 'LinkedIn' || link.platform === 'Curriculum') {
-          const IconComponent = iconMap[link.platform];
-          return (
-            <Link key={link.platform} href={link.url} target='_blank' rel='noopener noreferrer'>
-              <IconButton
-                aria-label={`Enlace a mi ${link.platform}`}
-                size={{ base: "xs", md: "sm" }}
-                variant="ghost"
-                focusRing={"none"}
-              >
-                <IconComponent />
-              </IconButton>
+    <Box as="footer" borderTopWidth="1px" borderColor="ink">
+      <GridFrame
+        display="flex"
+        flexWrap="wrap"
+        alignItems="center"
+        justifyContent="space-between"
+        columnGap="6"
+        rowGap="2"
+        paddingBlock="4"
+        paddingInline={{ base: '0', md: 'cell' }}
+      >
+        <Text textStyle="muted">
+          © {year} {name}
+        </Text>
+        <Box as="nav" aria-label={strings.linksLabel} display="flex" flexWrap="wrap" columnGap="6">
+          {links.map((link) => (
+            <Link key={link.platform} href={link.href} target="_blank" rel="noopener noreferrer" {...footerLinkStyles}>
+              {common.platforms[link.platform]}
+              <LuArrowUpRight aria-hidden="true" />
+              <VisuallyHidden>{common.newTab}</VisuallyHidden>
             </Link>
-          );
-        }
-        return null;
-      })}
-    </MotionHStack>
+          ))}
+        </Box>
+      </GridFrame>
+    </Box>
   );
 };

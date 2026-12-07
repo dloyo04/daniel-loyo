@@ -1,115 +1,118 @@
 "use client";
 
-import { SocialLink } from '@/features/portfolio/domain/portfolio.types';
-import { Heading, Text, Box, Link, SimpleGrid, GridItem, HStack } from '@chakra-ui/react';
-import { LuArrowUpRight, LuSquarePen } from 'react-icons/lu';
-import { AnimatePresence, m, Variants } from 'framer-motion';
-import React, { useState } from 'react';
+import { Box, Grid, Link, List, Text, VisuallyHidden } from '@chakra-ui/react';
+import { LuArrowUpRight } from 'react-icons/lu';
+import type { SocialLink } from '@/features/portfolio/domain/portfolio.types';
+import type { Locale } from '@/features/portfolio/domain/locale';
+import type { CommonStrings, ContactStrings } from '../i18n';
+import { GridFrame } from '../shared/GridFrame';
+import { Panel } from '../shared/Panel';
+import { SectionHeader } from '../shared/SectionHeader';
 import { ContactForm } from './ContactForm';
-import { MotionVStack } from '../shared/MotionVStack';
-
-const MotionBox = m(Box);
-
-const arrowVariants: Variants = {
-  initial: { x: 0, y: 0 },
-  hover: { x: 4, y: -4, transition: { type: 'spring', stiffness: 300 } },
-};
-
-const contentVariants: Variants = {
-  initial: {
-    opacity: 0,
-    y: 10,
-    scale: 0.98,
-  },
-  animate: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: 'spring', stiffness: 300, damping: 30 },
-  },
-  exit: {
-    opacity: 0,
-    y: -10,
-    scale: 0.98,
-    transition: { duration: 0.2 },
-  },
-};
 
 interface ContactSectionProps {
   socialLinks: SocialLink[];
+  /** Served CV; replaces a CMS curriculum link that has no real URL. */
+  cvHref: string;
+  /** Section number in the page's numbered headers. */
+  number: number;
+  /** Anchor id targeted by the nav and the hero's contact action. */
+  id: string;
+  locale: Locale;
+  strings: ContactStrings;
+  common: Pick<CommonStrings, 'platforms' | 'newTab'>;
 }
 
-export const ContactSection = ({ socialLinks }: ContactSectionProps) => {
-  const [isFormOpen, setFormOpen] = useState(false);
-  const emailLink = socialLinks.find(link => link.platform === 'Email');
-  const otherLinks = socialLinks.filter(link => link.platform !== 'Email');
+/** The jack where the circuit ends: paper ring with a hazard core, as on the diagram's terminal. */
+const TerminalJack = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" style={{ flexShrink: 0 }} aria-hidden="true">
+    <circle cx="12" cy="12" r="9" strokeWidth="2.5" style={{ fill: 'var(--chakra-colors-ground)', stroke: 'var(--chakra-colors-ink)' }} />
+    <circle cx="12" cy="12" r="3.5" style={{ fill: 'var(--chakra-colors-accent)' }} />
+  </svg>
+);
+
+/**
+ * Contact panel, where the circuit closes: open channels at left and the
+ * message form (sent through Resend) at right, inside a bracketed panel.
+ */
+export const ContactSection = ({ socialLinks, cvHref, number, id, locale, strings, common }: ContactSectionProps) => {
+  const channels = socialLinks
+    .map((link) => ({
+      ...link,
+      href: link.platform === 'Curriculum' ? cvHref : link.url,
+      external: link.platform !== 'Email',
+    }))
+    .filter((link) => link.href && link.href !== '#');
 
   return (
-    <MotionVStack as="section" align="stretch" gap={8}>
-      <Heading textStyle="h2">Hablemos</Heading>
-
-      <SimpleGrid columns={{base:1, md: 2}} columnGap={ 8 } rowGap={{base: 1, md: 4}} templateColumns={{ md: "120px 1fr"}}>
-        {otherLinks.map((link) => (
-          <React.Fragment key={link.platform}>
-            <GridItem>
-              <Text textStyle="muted">{link.platform}</Text>
-            </GridItem>
-            <GridItem mb={{base: 3}}>
-              <m.div initial="initial" whileHover="hover" style={{ width: 'fit-content' }}>
-                <Link href={link.url} target="_blank" rel="noopener noreferrer" position="relative" _hover={{ textDecoration: 'none', color: 'primary' }}>
-                  <HStack>
-                    <Text color={"primary"} _hover={{ textDecoration: 'underline' }} position="relative">{link.handle}</Text>
-                    <MotionBox variants={arrowVariants}><LuArrowUpRight size="12px" /></MotionBox>
-                  </HStack>
-                </Link>
-              </m.div>
-            </GridItem>
-          </React.Fragment>
-        ))}
-
-        {emailLink && (
-          <>
-            <GridItem>
-              <Text textStyle="muted">{emailLink.platform}</Text>
-            </GridItem>
-            <GridItem>
-              <m.div
-                layout
-                transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              >
-                <AnimatePresence mode="wait">
-                  {isFormOpen ? (
-                    <m.div
-                      key="form"
-                      variants={contentVariants}
-                      initial="initial" animate="animate" exit="exit"
+    <Box as="section" id={id} aria-labelledby={`${id}-title`} paddingBlock="cell" scrollMarginTop="cell">
+      <GridFrame>
+        <Panel accent p={{ base: '5', md: 'cell' }}>
+          <Grid
+            templateColumns={{ base: '1fr', lg: 'repeat(2, minmax(0, 1fr))' }}
+            alignItems="stretch"
+            gap={{ base: '8', lg: 'cell' }}
+          >
+            <Box display="flex" flexDirection="column" justifyContent="space-between" gap="6">
+              <Box display="grid" gap="4">
+                <Box display="flex" alignItems="center" gap="3">
+                  <TerminalJack />
+                  <SectionHeader id={`${id}-title`} number={number} label={strings.title} />
+                </Box>
+                <Text textStyle="body" fontSize="md" maxWidth="40ch">
+                  {strings.intro}
+                </Text>
+              </Box>
+              <List.Root listStyleType="none" display="grid" borderTopWidth="1px" borderColor="ink">
+                {channels.map((link) => (
+                  <List.Item
+                    key={link.platform}
+                    display="grid"
+                    gridTemplateColumns={{ base: "6rem minmax(0, 1fr)", md: "8rem minmax(0, 1fr)" }}
+                    alignItems="center"
+                    columnGap="4"
+                    minHeight="44px"
+                    borderBottomWidth="1px"
+                    borderColor="ink"
+                  >
+                    <Text as="span" textStyle="muted">
+                      {common.platforms[link.platform]}
+                    </Text>
+                    <Link
+                      href={link.href}
+                      {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      display="inline-flex"
+                      alignItems="center"
+                      gap="2"
+                      minHeight="44px"
+                      minWidth="0"
+                      color="ink"
+                      textDecoration="underline"
+                      textDecorationThickness="1px"
+                      textUnderlineOffset="0.25em"
+                      overflowWrap="anywhere"
+                      _hover={{ color: 'accentText' }}
+                      _focusVisible={{ outline: '2px solid', outlineColor: 'accent', outlineOffset: '2px' }}
                     >
-                      <ContactForm onCancel={() => setFormOpen(false)} />
-                    </m.div>
-                  ) : (
-                    <m.div
-                      key="handle"
-                      variants={contentVariants}
-                      initial="initial" animate="animate" exit="exit"
-                    >
-                      <m.div initial="initial" whileHover="hover" style={{ width: 'fit-content' }}>
-                        <HStack 
-                          onClick={() => setFormOpen(true)}
-                          cursor="pointer"
-                          position="relative" 
-                        >
-                          <Text _hover={{color: 'primary', textDecoration: 'underline' }}>{emailLink.handle}</Text>
-                          <MotionBox variants={arrowVariants}><LuSquarePen size="14px" /></MotionBox>
-                        </HStack>
-                      </m.div>
-                    </m.div>
-                  )}
-                </AnimatePresence>
-              </m.div>
-            </GridItem>
-          </>
-        )}
-      </SimpleGrid>
-    </MotionVStack>
+                      {link.platform === 'Curriculum' ? strings.downloadCv : link.handle}
+                      {link.external && (
+                        <>
+                          <LuArrowUpRight aria-hidden="true" />
+                          <VisuallyHidden>{common.newTab}</VisuallyHidden>
+                        </>
+                      )}
+                    </Link>
+                  </List.Item>
+                ))}
+              </List.Root>
+            </Box>
+
+            <Box display="flex" flexDirection="column">
+              <ContactForm locale={locale} strings={strings.form} />
+            </Box>
+          </Grid>
+        </Panel>
+      </GridFrame>
+    </Box>
   );
 };
