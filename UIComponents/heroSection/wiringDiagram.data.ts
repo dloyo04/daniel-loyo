@@ -280,14 +280,14 @@ const narrow: DiagramLayout = {
 const medium: DiagramLayout = { ...narrow, id: "medium" };
 const wide: DiagramLayout = { ...narrow, id: "wide" };
 
-/** Scroll sequence, phones and tablets: compact mono labels with enlarged hit targets. */
+/** Scroll sequence, phones and tablets: bold mono labels with enlarged hit targets. */
 const strip: DiagramLayout = {
   ...narrow,
   id: "strip",
   unit: 44,
-  stroke: 5,
-  labelSize: { layer: 22, language: 18 },
-  radius: { layer: 0.42, language: 0.25, terminal: 0.36 },
+  stroke: 6,
+  labelSize: { layer: 26, language: 21 },
+  radius: { layer: 0.44, language: 0.27, terminal: 0.38 },
   monoLabels: true,
   hitSize: 1.4,
 };
