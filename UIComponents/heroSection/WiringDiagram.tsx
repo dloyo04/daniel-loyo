@@ -139,10 +139,16 @@ const NodeMark = ({ node, label, layout, lit, delay = 0, link, onActivate }: Nod
       {...labelPositions[placement ?? "e"]}
       className="node-fill"
       style={{
-        fill: inCircuit && !lit ? muted : ink,
+        fill: ink,
+        opacity: inCircuit && !lit ? (isLayer ? 0.88 : 0.78) : 1,
+        stroke: ground,
+        strokeWidth: "4px",
+        strokeLinejoin: "round",
+        paintOrder: "stroke",
         fontFamily: tokenVar("fonts", monoLabel ? "mono" : "heading"),
         fontSize: `${fontSize}px`,
-        letterSpacing: monoLabel ? (layout.monoLabels ? "0.06em" : "0.18em") : "0.12em",
+        fontWeight: isLayer ? 600 : 600,
+        letterSpacing: monoLabel ? "0.08em" : "0.1em",
         ...switchStyle,
       }}
     >
@@ -151,6 +157,10 @@ const NodeMark = ({ node, label, layout, lit, delay = 0, link, onActivate }: Nod
   );
 
   const signal = signalColor[nodeSignal(node.id)];
+  const activeStroke = inCircuit ? (lit ? signal : rule) : ink;
+  const activeFill = inCircuit ? (lit ? signal : ground) : ink;
+  const isMajorHub = (node.radiusScale ?? 1) > 1.1;
+
   const mark =
     node.kind === "terminal" ? (
       // A jack: paper ring with a core, where the circuit meets the actions.
@@ -166,27 +176,61 @@ const NodeMark = ({ node, label, layout, lit, delay = 0, link, onActivate }: Nod
         <circle
           cx={cx}
           cy={cy}
-          r={unit * 0.09}
+          r={unit * 0.12}
           className="node-fill"
           style={{ fill: inCircuit ? (lit ? signal : rule) : ink, ...switchStyle }}
         />
         {labelText}
       </g>
-    ) : (
+    ) : node.kind === "layer" ? (
+      // Layer hub: precision framed IC module pad (double-ringed for major hubs like Mobile).
       <g data-node={node.id} data-kind={node.kind} data-lit={inCircuit ? lit : undefined}>
-        {/* Theme values go through `style`: SVG presentation attributes do not resolve var(). */}
-        {/* In the sequence a dim node is an empty socket ruled in steel; lit, it fills with its signal. */}
+        <rect
+          x={cx - r}
+          y={cy - r}
+          width={r * 2}
+          height={r * 2}
+          strokeWidth={layout.stroke * 0.7}
+          className="node-fill"
+          style={{ fill: ground, stroke: activeStroke, ...switchStyle }}
+        />
+        {isMajorHub && (
+          <circle
+            cx={cx}
+            cy={cy}
+            r={r * 0.72}
+            strokeWidth={Math.max(2, layout.stroke * 0.4)}
+            className="node-fill"
+            style={{ fill: "none", stroke: activeStroke, ...switchStyle }}
+          />
+        )}
+        <rect
+          x={cx - r * 0.42}
+          y={cy - r * 0.42}
+          width={r * 0.84}
+          height={r * 0.84}
+          className="node-fill"
+          style={{ fill: inCircuit && !lit ? rule : activeFill, ...switchStyle }}
+        />
+        {labelText}
+      </g>
+    ) : (
+      // Sub-node: circular PCB solder pad with crisp inner pin.
+      <g data-node={node.id} data-kind={node.kind} data-lit={inCircuit ? lit : undefined}>
         <circle
           cx={cx}
           cy={cy}
-          r={inCircuit ? r - layout.stroke * 0.4 : r}
-          strokeWidth={inCircuit ? layout.stroke * 0.8 : undefined}
+          r={r}
+          strokeWidth={layout.stroke * 0.65}
           className="node-fill"
-          style={{
-            fill: inCircuit ? (lit ? signal : ground) : ink,
-            stroke: inCircuit ? (lit ? signal : rule) : undefined,
-            ...switchStyle,
-          }}
+          style={{ fill: activeFill, stroke: activeStroke, ...switchStyle }}
+        />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={Math.max(2.5, r * 0.32)}
+          className="node-fill"
+          style={{ fill: ground, ...switchStyle }}
         />
         {labelText}
       </g>
@@ -254,6 +298,15 @@ const DiagramSvg = ({ layout, title, nodeLabels, circuit, nodeLinks, onNodeActiv
     >
       <title id={titleId}>{title}</title>
       <g fill="none" strokeWidth={layout.stroke} strokeLinejoin="miter" strokeLinecap="square">
+        {layout.junctions?.map((point, index) => (
+          <circle
+            key={`junction-${index}`}
+            cx={point.col * unit}
+            cy={point.row * unit}
+            r={layout.stroke * 0.85}
+            style={{ fill: rule, stroke: "none" }}
+          />
+        ))}
         {diagramEdges.map((edge) => {
           const d = toPath(edgePoints(layout, edge), unit);
           const dataProps = {

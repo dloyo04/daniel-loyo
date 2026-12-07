@@ -1,6 +1,6 @@
 "use client";
 
-import { ContactShadows, RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTheme } from "next-themes";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
@@ -327,15 +327,6 @@ const ConsoleScene = (props: ConsoleSceneProps) => {
       <directionalLight position={[-2.4, 3, 3.2]} intensity={1.7} />
       <directionalLight position={[2.8, 0.6, 1.2]} intensity={0.95} />
       <Rig {...props} />
-      <ContactShadows
-        position={[0, -BODY.h / 2 - 0.046, -0.1]}
-        scale={2.4}
-        blur={2.4}
-        far={0.8}
-        opacity={0.3}
-        resolution={512}
-        color={lights.shadow}
-      />
     </Canvas>
   );
 };

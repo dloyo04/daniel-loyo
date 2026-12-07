@@ -63,7 +63,7 @@
   background: var(--enamel);
   box-shadow:
     inset 0 -3px 0 var(--shade),
-    0 18px 28px -16px color-mix(in srgb, var(--chakra-colors-ink) 45%, transparent);
+    0 8px 18px -14px color-mix(in srgb, var(--chakra-colors-ink) 14%, transparent);
   transform-style: preserve-3d;
   /* Stepped, like the WebGL yaw: CONSOLE_TURN_MS / CONSOLE_TURN_STEPS in console.types.ts. */
   transition: transform 240ms steps(4, end);

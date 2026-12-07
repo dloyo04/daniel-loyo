@@ -1,7 +1,7 @@
 /**
- * Static model of the wiring diagram: the full stack drawn as one schematic.
- * Nodes and edges are layout independent (ids, kinds, signal colors); each
- * responsive layout places them on an orthogonal grid in cell units.
+ * Static model of the wiring diagram: a true two-column electronic schematic
+ * on a 17 x 17 modular grid. Main layers act as IC/bus hubs with sub-nodes
+ * fanning out symmetrically around them (no cramped vertical combs).
  */
 
 export type DiagramNodeId =
@@ -30,7 +30,7 @@ export type DiagramNodeId =
   | "softland"
   | "terminal";
 
-/** `layer`: a stack layer; `language`: a sub-node; `terminal`: where the circuit ends (contact). */
+/** `layer`: a stack layer hub; `language`: a sub-node pad; `terminal`: where the circuit ends (contact). */
 export type DiagramNodeKind = "layer" | "language" | "terminal";
 
 /** Connector colors of the schematic: hazard red carries the main current. */
@@ -61,7 +61,7 @@ export type DiagramEdgeId =
   | "erp-sap"
   | "erp-softland";
 
-/** Hero layouts (`narrow`, `medium`, `wide`) and scroll sequence layouts (`strip`, `stage`). */
+/** Layouts for responsive rendering (`strip` on mobile/tablet, `stage` on desktop). */
 export type DiagramLayoutId = "narrow" | "medium" | "wide" | "strip" | "stage";
 
 /** A point on the diagram grid, in cells from the diagram's top-left corner. */
@@ -118,7 +118,9 @@ export interface DiagramLayout {
   nodes: Record<DiagramNodeId, NodePlacement>;
   /** Bend points between `from` and `to`; every segment must be horizontal or vertical. */
   routes: Record<DiagramEdgeId, GridPoint[]>;
-  /** The terminal's action group (unused in sequence layouts). */
+  /** Solder-pad junction dots drawn where multiple traces split or merge. */
+  junctions?: GridPoint[];
+  /** Unused in sequence layouts; kept for type compatibility. */
   actions?: { direction: "row" | "column" };
 }
 
@@ -126,7 +128,7 @@ export const diagramNodes: DiagramNode[] = [
   { id: "web", kind: "layer" },
   { id: "react", kind: "language" },
   { id: "nextjs", kind: "language" },
-  { id: "mobile", kind: "layer", radiusScale: 1.32 },
+  { id: "mobile", kind: "layer", radiusScale: 1.38 },
   { id: "kotlin", kind: "language" },
   { id: "ktor", kind: "language" },
   { id: "kmp", kind: "language" },
@@ -151,7 +153,7 @@ export const diagramNodes: DiagramNode[] = [
 
 /**
  * Main current in hazard red: Web and Mobile feed API, API feeds AWS, AWS
- * feeds Data, Data feeds ERP, and ERP closes at the terminal.
+ * feeds Data, Data feeds ERP, and ERP closes at the Contact terminal.
  */
 export const diagramEdges: DiagramEdge[] = [
   { id: "web-api", from: "web", to: "api", signal: "hazard" },
@@ -179,81 +181,100 @@ export const diagramEdges: DiagramEdge[] = [
   { id: "erp-softland", from: "erp", to: "softland", signal: "hazard" },
 ];
 
-const HERO_RADIUS: Record<DiagramNodeKind, number> = { layer: 0.36, language: 0.22, terminal: 0.3 };
+const BASE_RADIUS: Record<DiagramNodeKind, number> = { layer: 0.42, language: 0.24, terminal: 0.36 };
 
 /**
- * Base portrait circuit (14 x 22 cells): Web top-left, a larger Mobile hub
- * offset to the right with its 6 offline-first sub-nodes, API and AWS as
- * separate nodes feeding Data, ERP (with SAP and Softland), and Contact.
+ * 17 x 17 PCB schematic layout:
+ * - Top-left: WEB · FRONT branching symmetrically to REACT.JS and NEXT.JS.
+ * - Top-right: Large MÓVIL hub radiating KOTLIN, KMP, KTOR, SQLITE, SQLDELIGHT, OFFLINE-FIRST.
+ * - Mid-left: API branching symmetrically to GO, PYTHON, JAVASCRIPT.
+ * - Mid-right: AWS radiating LAMBDAS, S3, GLUE, MICROSERVICIOS.
+ * - Bottom: DATOS -> ERP (SAP, SOFTLAND) -> CONTACTO terminal.
  */
 const narrow: DiagramLayout = {
   id: "narrow",
-  cols: 15,
-  rows: 22,
-  unit: 32,
+  cols: 17,
+  rows: 17,
+  unit: 44,
   stroke: 4,
-  labelSize: { layer: 16, language: 14 },
-  radius: HERO_RADIUS,
+  labelSize: { layer: 18, language: 14 },
+  radius: BASE_RADIUS,
   nodes: {
-    web: { at: { col: 1, row: 1 }, label: "ne" },
-    react: { at: { col: 3, row: 2 }, label: "e" },
-    nextjs: { at: { col: 3, row: 3 }, label: "e" },
+    web: { at: { col: 3, row: 2 }, label: "n" },
+    react: { at: { col: 1, row: 4 }, label: "s" },
+    nextjs: { at: { col: 5, row: 4 }, label: "s" },
 
-    mobile: { at: { col: 8, row: 2 }, label: "n" },
-    kotlin: { at: { col: 10, row: 2 }, label: "e" },
-    ktor: { at: { col: 10, row: 3 }, label: "e" },
-    kmp: { at: { col: 10, row: 4 }, label: "e" },
-    sqldelight: { at: { col: 10, row: 5 }, label: "e" },
-    sqlite: { at: { col: 10, row: 6 }, label: "e" },
-    offline: { at: { col: 10, row: 7 }, label: "e" },
+    mobile: { at: { col: 11, row: 3 }, label: "n" },
+    kotlin: { at: { col: 8, row: 1 }, label: "n" },
+    kmp: { at: { col: 14, row: 1 }, label: "n" },
+    ktor: { at: { col: 14, row: 3 }, label: "e" },
+    sqlite: { at: { col: 9, row: 5 }, label: "s" },
+    sqldelight: { at: { col: 13, row: 5 }, label: "e" },
+    offline: { at: { col: 11, row: 6 }, label: "s" },
 
-    api: { at: { col: 2, row: 8 }, label: "n" },
-    go: { at: { col: 4, row: 9 }, label: "e" },
-    python: { at: { col: 4, row: 10 }, label: "e" },
-    javascript: { at: { col: 4, row: 11 }, label: "e" },
+    api: { at: { col: 3, row: 8 }, label: "n" },
+    go: { at: { col: 1, row: 10 }, label: "s" },
+    python: { at: { col: 3, row: 10 }, label: "s" },
+    javascript: { at: { col: 5, row: 10 }, label: "s" },
 
-    aws: { at: { col: 8, row: 12 }, label: "n" },
-    lambdas: { at: { col: 10, row: 12 }, label: "e" },
-    glue: { at: { col: 10, row: 13 }, label: "e" },
-    s3: { at: { col: 10, row: 14 }, label: "e" },
-    microservices: { at: { col: 10, row: 15 }, label: "e" },
+    aws: { at: { col: 12, row: 9 }, label: "n" },
+    lambdas: { at: { col: 15, row: 8 }, label: "n" },
+    s3: { at: { col: 15, row: 10 }, label: "e" },
+    glue: { at: { col: 10, row: 11 }, label: "s" },
+    microservices: { at: { col: 14, row: 11 }, label: "s" },
 
-    data: { at: { col: 3, row: 16 }, label: "n" },
+    data: { at: { col: 3, row: 13 }, label: "n" },
 
-    erp: { at: { col: 7, row: 18 }, label: "n" },
-    sap: { at: { col: 10, row: 18 }, label: "e" },
-    softland: { at: { col: 10, row: 19 }, label: "e" },
+    erp: { at: { col: 8, row: 15 }, label: "n" },
+    sap: { at: { col: 11, row: 14 }, label: "e" },
+    softland: { at: { col: 11, row: 16 }, label: "e" },
 
-    terminal: { at: { col: 7, row: 21 }, label: "e" },
+    terminal: { at: { col: 15, row: 15 }, label: "s" },
   },
   routes: {
-    "web-api": [{ col: 1, row: 8 }],
+    "web-api": [],
     "mobile-api": [
-      { col: 7, row: 2 },
-      { col: 7, row: 8 },
+      { col: 7, row: 3 },
+      { col: 7, row: 6 },
+      { col: 3, row: 6 },
     ],
-    "api-aws": [{ col: 2, row: 12 }],
-    "aws-data": [{ col: 8, row: 16 }],
-    "data-erp": [{ col: 3, row: 18 }],
+    "api-aws": [
+      { col: 9, row: 8 },
+      { col: 9, row: 9 },
+    ],
+    "aws-data": [{ col: 12, row: 13 }],
+    "data-erp": [{ col: 3, row: 15 }],
     "erp-terminal": [],
     "web-react": [{ col: 1, row: 2 }],
-    "web-nextjs": [{ col: 1, row: 3 }],
-    "mobile-kotlin": [],
-    "mobile-ktor": [{ col: 8, row: 3 }],
-    "mobile-kmp": [{ col: 8, row: 4 }],
-    "mobile-sqldelight": [{ col: 8, row: 5 }],
-    "mobile-sqlite": [{ col: 8, row: 6 }],
-    "mobile-offline": [{ col: 8, row: 7 }],
-    "api-go": [{ col: 2, row: 9 }],
-    "api-python": [{ col: 2, row: 10 }],
-    "api-javascript": [{ col: 2, row: 11 }],
-    "aws-lambdas": [],
-    "aws-glue": [{ col: 8, row: 13 }],
-    "aws-s3": [{ col: 8, row: 14 }],
-    "aws-microservices": [{ col: 8, row: 15 }],
-    "erp-sap": [],
-    "erp-softland": [{ col: 7, row: 19 }],
+    "web-nextjs": [{ col: 5, row: 2 }],
+    "mobile-kotlin": [{ col: 8, row: 3 }],
+    "mobile-kmp": [{ col: 14, row: 3 }],
+    "mobile-ktor": [],
+    "mobile-sqlite": [{ col: 11, row: 5 }],
+    "mobile-sqldelight": [{ col: 11, row: 5 }],
+    "mobile-offline": [],
+    "api-go": [{ col: 1, row: 8 }],
+    "api-python": [],
+    "api-javascript": [{ col: 5, row: 8 }],
+    "aws-lambdas": [{ col: 15, row: 9 }],
+    "aws-s3": [{ col: 15, row: 9 }],
+    "aws-glue": [{ col: 10, row: 9 }],
+    "aws-microservices": [{ col: 14, row: 9 }],
+    "erp-sap": [
+      { col: 10, row: 15 },
+      { col: 10, row: 14 },
+    ],
+    "erp-softland": [
+      { col: 10, row: 15 },
+      { col: 10, row: 16 },
+    ],
   },
+  junctions: [
+    { col: 3, row: 6 },
+    { col: 11, row: 5 },
+    { col: 15, row: 9 },
+    { col: 10, row: 15 },
+  ],
 };
 
 const medium: DiagramLayout = { ...narrow, id: "medium" };
@@ -263,22 +284,22 @@ const wide: DiagramLayout = { ...narrow, id: "wide" };
 const strip: DiagramLayout = {
   ...narrow,
   id: "strip",
-  stroke: 6,
-  labelSize: { layer: 23, language: 20 },
-  radius: { layer: 0.36, language: 0.24, terminal: 0.32 },
+  unit: 44,
+  stroke: 5,
+  labelSize: { layer: 22, language: 18 },
+  radius: { layer: 0.42, language: 0.25, terminal: 0.36 },
   monoLabels: true,
-  labelLift: 0.42,
   hitSize: 1.4,
 };
 
-/** Scroll sequence, desktop: fills the left column cleanly at full legibility. */
+/** Scroll sequence, desktop: fills the left column cleanly at high legibility (~12.5-17px rendered). */
 const stage: DiagramLayout = {
   ...narrow,
   id: "stage",
   unit: 52,
-  stroke: 7,
-  labelSize: { layer: 26, language: 22 },
-  radius: { layer: 0.38, language: 0.24, terminal: 0.32 },
+  stroke: 6,
+  labelSize: { layer: 23, language: 17 },
+  radius: { layer: 0.42, language: 0.25, terminal: 0.36 },
 };
 
 export const diagramLayouts: Record<DiagramLayoutId, DiagramLayout> = { narrow, medium, wide, strip, stage };

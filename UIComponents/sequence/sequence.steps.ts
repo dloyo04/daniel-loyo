@@ -43,9 +43,6 @@ const SUB_NODES: Partial<Record<DiagramNodeId, DiagramNodeId[]>> = {
   erp: ["sap", "softland"],
 };
 
-/** The main current, sources to terminal. */
-const MAIN_PATH: DiagramEdgeId[] = ["web-api", "mobile-api", "api-aws", "aws-data", "data-erp", "erp-terminal"];
-
 /**
  * A role or project lights a sub-node only when its own tags name that
  * technology and its declared layers include the sub-node's parent.
@@ -129,22 +126,21 @@ export const buildSequenceSteps = ({
     energized: [],
   };
 
-  const layers = LAYER_ORDER.map((id): SequenceStep => {
-    const subs = SUB_NODES[id] ?? [];
+  const layers = LAYER_ORDER.map((id, index): SequenceStep => {
+    // Accumulate every visited layer and its sub-nodes so the circuit lights up
+    // uniformly as the visitor scrolls, never disconnecting already-lit nodes.
+    const reachedLayers = LAYER_ORDER.slice(0, index + 1);
+    const lit: DiagramNodeId[] = [];
+    for (const layerId of reachedLayers) {
+      lit.push(layerId, ...(SUB_NODES[layerId] ?? []));
+    }
     return {
       anchor: toAnchor(id),
       nodeId: id,
       kind: "layer",
       label: nodeLabels[id],
-      lit: [id, ...subs],
-      // The current has travelled the main path up to this layer and feeds its languages.
-      energized: [
-        ...MAIN_PATH.filter((edgeId) => {
-          const edge = diagramEdges.find((item) => item.id === edgeId);
-          return edge !== undefined && nodeDepth[edge.to] <= nodeDepth[id];
-        }),
-        ...diagramEdges.filter((edge) => edge.from === id && subs.includes(edge.to)).map((edge) => edge.id),
-      ],
+      lit,
+      energized: edgesWithin(lit),
     };
   });
 

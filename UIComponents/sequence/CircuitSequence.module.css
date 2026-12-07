@@ -144,14 +144,15 @@
   column-gap: 0.6em;
   margin: 0;
   font-family: var(--chakra-fonts-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--chakra-colors-muted);
+  color: var(--chakra-colors-ink);
 }
 
 .readoutKey {
+  font-weight: 700;
   color: var(--chakra-colors-ink);
 }
 
@@ -176,16 +177,16 @@
 
 }
 
-/* Desktop: diagram column at left, wider console column flush right with clearance below bar. */
+/* Desktop: balanced two-column schematic (square 17x17 board left, large console flush right). */
 @media screen and (min-width: 62em) {
   .frame {
-    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
       "bar bar"
       "diagram console";
     row-gap: 16px;
-    column-gap: 16px;
+    column-gap: 20px;
     padding-block: 12px 20px;
   }
 
@@ -195,29 +196,30 @@
   }
 
   /*
-   * The portrait drawing (15 x 22 cells) fills the left column cleanly.
+   * The 17 x 17 board fills the full left column cleanly so every sub-node
+   * label renders large and legible.
    */
   .diagram {
-    --diagram-height: min(
-      calc(var(--stage-height) - var(--grid-cell) * 2.6),
-      calc(var(--frame-width) * 0.45 * 1.47)
+    --diagram-size: min(
+      calc(var(--stage-height) - var(--grid-cell) * 2.5),
+      calc(var(--frame-width) * 0.5)
     );
-    --diagram-width: calc(var(--diagram-height) * 0.682);
     align-self: center;
-    grid-template-columns: var(--diagram-width);
+    justify-self: center;
+    grid-template-columns: var(--diagram-size);
     row-gap: 10px;
   }
 
   .diagram svg[data-layout="stage"] {
-    width: var(--diagram-width);
-    height: var(--diagram-height);
+    width: var(--diagram-size);
+    height: var(--diagram-size);
   }
 
-  /* One line under the drawing, starting on its first node column. */
+  /* One line under the drawing, aligned with the board's left margin. */
   .readout {
     flex-direction: row;
     flex-wrap: wrap;
-    padding-inline-start: calc(var(--diagram-width) / 14);
+    padding-inline-start: 0;
   }
 
   .readoutSeparator {
